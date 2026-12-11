@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeMart - Next-Gen Online Store</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .auth-link-btn { background: #4f46e5; color: white; text-decoration: none; padding: 9px 14px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+    .seller-link-btn { background: #0f766e; color: white; text-decoration: none; padding: 9px 14px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+    .track-btn { background: #111827; color: white; border: none; padding: 10px 14px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .wish-btn { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 9px 14px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 360px; display: flex; align-items: center; }
+    .search-wrap .search-input { width: 100%; max-width: none; padding-right: 30px; }
+    .clear-search-btn { position: absolute; right: 10px; background: none; border: none; color: #64748b; font-size: 14px; cursor: pointer; display: none; }
+    .clear-search-btn.show { display: inline; }
+    .flash-banner { max-width: 1160px; margin: 18px auto 0; padding: 0 20px; }
+    .flash-box { background: linear-gradient(90deg, #ea580c, #f97316, #f59e0b); color: white; padding: 12px 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 6px 20px rgba(234,88,12,0.2); }
+    .flash-pill { background: #111827; color: #facc15; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
+    .flash-action { background: white; color: #ea580c; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .reset-btn { background: #e2e8f0; color: #1e293b; border: none; padding: 8px 12px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    .budget-btn { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 8px 12px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    .budget-btn.active { background: #4f46e5; color: white; border-color: #4f46e5; }
+    .results-bar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; font-size: 13px; color: #475569; font-weight: 600; flex-wrap: wrap; gap: 8px; }
+    .seller-tag-link { color: #4f46e5; text-decoration: underline; cursor: pointer; font-weight: 600; }
+    .stock-pill { font-size: 11px; font-weight: 700; color: #059669; margin-bottom: 6px; }
+    .stock-pill.low { color: #dc2626; }
+    .product-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
+    .recent-section { max-width: 1160px; margin: 28px auto 0; padding: 0 20px; display: none; }
+    .recent-section.show { display: block; }
+    .recent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .recent-section h3 { margin: 0; font-size: 17px; color: #111827; }
+    .recent-clear-btn { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .recent-card { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .recent-card img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+    .ship-meter { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .promo-chip { display: inline-block; background: #eef2ff; color: #4338ca; border: 1px dashed #818cf8; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+    .card-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .heart-icon { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+    .heart-icon.active { background: #ffe4e6; border-color: #fda4af; color: #e11d48; }
+    .qv-wish-btn { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 9px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .qv-wish-btn.active { background: #e11d48; color: white; border-color: #e11d48; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 200; justify-content: center; align-items: center; padding: 16px; }
+    .modal-overlay.show { display: flex; }
+    .modal-box { background: white; border-radius: 14px; max-width: 520px; width: 100%; padding: 22px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 20px; cursor: pointer; }
+    .qv-body { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: center; }
+    .qv-body img { width: 100%; height: 210px; object-fit: cover; border-radius: 10px; }
+    .track-row { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 13px; }
+    .step-bar { display: flex; gap: 6px; margin-top: 8px; font-size: 11px; font-weight: 700; }
+    .step-pill { flex: 1; text-align: center; padding: 4px 6px; border-radius: 6px; background: #f1f5f9; color: #64748b; }
+    .step-pill.done { background: #dcfce7; color: #15803d; }
+    .cancel-ord-btn { background: #fee2e2; color: #dc2626; border: none; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 8px; }
+    .jc-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 9px 11px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; }
+    .receipt-box { border: 1px dashed #94a3b8; background: #f8fafc; padding: 14px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+    .deal-strip { max-width: 1160px; margin: 28px auto 0; padding: 0 20px; }
+    .deal-card { background: linear-gradient(120deg, #1e1b4b, #312e81); color: white; padding: 20px 24px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .deal-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .deal-form input { padding: 9px 12px; border-radius: 8px; border: none; min-width: 210px; font-size: 13px; }
+    .deal-form button { background: #facc15; color: #111827; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .site-footer { background: #111827; color: #e2e8f0; padding: 26px 20px; margin-top: 28px; font-size: 13px; }
+    .footer-inner { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .footer-links a { color: #facc15; text-decoration: none; font-weight: 600; margin-left: 14px; }
+    .float-dock { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 8px; align-items: center; z-index: 150; }
+    .msg-float-btn { background: #4f46e5; color: white; border: none; padding: 11px 15px; border-radius: 99px; font-weight: 700; font-size: 13px; box-shadow: 0 8px 24px rgba(79,70,229,0.35); cursor: pointer; }
+    .wa-float { background: #16a34a; color: white; text-decoration: none; padding: 11px 15px; border-radius: 99px; font-weight: 700; font-size: 13px; box-shadow: 0 8px 24px rgba(22,163,74,0.35); }
+    .chat-widget { display: none; position: fixed; bottom: 72px; right: 20px; width: 320px; max-width: calc(100vw - 32px); background: white; border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,0.25); border: 1px solid #e2e8f0; overflow: hidden; z-index: 180; }
+    .chat-widget.open { display: block; }
+    .chat-head { background: #4f46e5; color: white; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .chat-body { padding: 12px; max-height: 280px; overflow-y: auto; font-size: 12px; }
+    .quick-q-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .quick-q-btn { background: #eef2ff; color: #3730a3; border: none; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .msg-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; margin-top: 6px; }
+    .chat-form { padding: 10px 12px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
+    .chat-form input { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; }
+    @media (max-width: 600px) { .qv-body { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="promo-bar">
+    🔥 Marketplace Live! Code <strong>VIBE10</strong> = 10% OFF • Apna account banayein aur products bechein (10% Commission)!
+  </div>
+
+  <header class="navbar">
+    <div class="logo">Vibe<span>Mart</span></div>
+    <div class="search-wrap">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search watches, jewellery, makeup..."
+        oninput="handleSearchInput()"
+      />
+      <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="clearSearchInput()" title="Clear search">✕</button>
+    </div>
+    <div class="nav-actions">
+      {% if current_user_name %}
+        <a class="seller-link-btn" href="/seller">🏪 {{ current_user_name }}</a>
+      {% else %}
+        <a class="auth-link-btn" href="/auth?mode=login">Login / Sign Up</a>
+      {% endif %}
+      <button class="wish-btn" onclick="openWishlistModal()">❤️ Saved (<span id="wishCount">0</span>)</button>
+      <button class="track-btn" onclick="openTrackModal()">📦 Track Order</button>
+      <button class="cart-toggle" onclick="toggleCart()">
+        🛒 Cart (<span id="cartCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <span class="badge">MULTI-VENDOR MARKETPLACE 2026</span>
+      <h1>Shop Smarter — Or Sell Your Own Products</h1>
+      <p>Sellers apna account bana kar products list kar sakte hain, aur har order par 10% commission calculate hota hai.</p>
+    </div>
+  </section>
+
+  <div class="flash-banner">
+    <div class="flash-box">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="flash-pill">⚡ FLASH SALE</span>
+        <strong>Budget Picks Under Rs. 2,000 &amp; 10% Code VIBE10 Live!</strong>
+      </div>
+      <button class="flash-action" onclick="activateFlashDeals()">Shop Flash Deals</button>
+    </div>
+  </div>
+
+  <main class="main-container">
+    <div class="toolbar">
+      <div class="categories">
+        <button class="cat-btn active" onclick="filterCategory('All', this)">All Products</button>
+        <button class="cat-btn" onclick="filterCategory('Jewellery', this)">💍 Jewellery</button>
+        <button class="cat-btn" onclick="filterCategory('Makeup', this)">💄 Makeup</button>
+        <button class="cat-btn" onclick="filterCategory('Tech', this)">Tech &amp; Gadgets</button>
+        <button class="cat-btn" onclick="filterCategory('Fashion', this)">Fashion</button>
+        <button class="cat-btn" onclick="filterCategory('Lifestyle', this)">Lifestyle</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="sellerSelect" class="sort-select" onchange="renderProducts()">
+          <option value="All">Seller: All</option>
+        </select>
+        <button class="budget-btn" id="inStockBtn" onclick="toggleInStock()">In Stock Only</button>
+        <button class="budget-btn" id="under2kBtn" onclick="toggleUnder2k()">Under Rs. 2,000</button>
+        <button class="reset-btn" onclick="resetFilters()">Reset Filters</button>
+        <select id="sortSelect" class="sort-select" onchange="renderProducts()">
+          <option value="default">Sort: Featured</option>
+          <option value="low-high">Price: Low to High</option>
+          <option value="high-low">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results-bar">
+      <span id="resultsCounter">Loading products...</span>
+      <span id="freeShipHint">Free delivery on orders Rs. 3,000+</span>
+    </div>
+
+    <div class="products-grid" id="productsGrid"></div>
+  </main>
+
+  <section class="recent-section" id="recentSection">
+    <div class="recent-head">
+      <h3>👀 Recently Viewed</h3>
+      <button class="recent-clear-btn" onclick="clearRecentlyViewed()">Clear</button>
+    </div>
+    <div class="recent-grid" id="recentGrid"></div>
+  </section>
+
+  <section class="deal-strip">
+    <div class="deal-card">
+      <div>
+        <strong>⚡ Flash Deal Alerts</strong>
+        <div style="font-size:13px;color:#c7d2fe;margin-top:3px;">Naye seller drops aur special discounts ki khabar sab se pehle paayein.</div>
+      </div>
+      <div class="deal-form">
+        <input type="text" id="dealContactInput" placeholder="Phone (03xx...) ya Email" />
+        <button onclick="subscribeDealAlert()">Notify Me</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>VibeMart</strong> — Built by <strong>Muhammad Ahmad</strong> • JazzCash: <span id="footerJc">0300-0000000</span> | WhatsApp: <span id="footerWa">923000000000</span>
+      </div>
+      <div class="footer-links">
+        <a href="/auth?mode=signup">Sell on VibeMart</a>
+        <a href="/admin">Admin Panel</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Daraz-Style Messages Box + WhatsApp -->
+  <div class="chat-widget" id="chatWidget">
+    <div class="chat-head">
+      <span>💬 VibeMart Messages</span>
+      <button onclick="toggleChatWidget()" style="background:none;border:none;color:white;font-size:15px;cursor:pointer;">✕</button>
+    </div>
+    <div class="chat-body">
+      <div class="quick-q-list">
+        <button type="button" class="quick-q-btn" onclick="fillQuickMsg('Delivery charges kitne hain?')">Delivery charges?</button>
+        <button type="button" class="quick-q-btn" onclick="fillQuickMsg('JazzCash payment kaise karoon?')">JazzCash info?</button>
+        <button type="button" class="quick-q-btn" onclick="fillQuickMsg('Order cancel ya track kaise karoon?')">Track / Cancel?</button>
+      </div>
+      <div id="chatAutoReply" style="background:#eef2ff;color:#1e1b4b;padding:7px 9px;border-radius:8px;font-weight:600;">
+        Assalam-o-Alaikum! Koi sawal ho to yahan message bhein ya WhatsApp par rabta karein.
+      </div>
+      <div id="recentSupportMsgs"></div>
+    </div>
+    <div class="chat-form">
+      <input type="text" id="chatSenderName" placeholder="Aapka Naam" />
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="chatMsgInput" placeholder="Apna message likhein..." style="flex:1;" />
+        <button type="button" onclick="sendSupportMessage()" style="background:#4f46e5;color:white;border:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer;">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="float-dock">
+    <button type="button" class="msg-float-btn" onclick="toggleChatWidget()">💬 Messages</button>
+    <a id="waFloatLink" class="wa-float" href="https://wa.me/923000000000" target="_blank">WhatsApp</a>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div class="modal-overlay" id="qvModal" onclick="if(event.target===this) closeQvModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeQvModal()">✕</button>
+      <div id="qvContent"></div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal-overlay" id="wishModal" onclick="if(event.target===this) closeWishModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeWishModal()">✕</button>
+      <h3 style="margin-top:0;">❤️ Saved Wishlist</h3>
+      <div id="wishListContent"></div>
+    </div>
+  </div>
+
+  <!-- Order Tracking Modal -->
+  <div class="modal-overlay" id="trackModal" onclick="if(event.target===this) closeTrackModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeTrackModal()">✕</button>
+      <h3 style="margin-top:0;">📦 Track Your Order</h3>
+      <p style="font-size:13px;color:#64748b;">Apna Order ID (maslan 1) ya Mobile Number likhein:</p>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="trackInput" placeholder="Order ID ya 03xx..." style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:6px;" />
+        <button onclick="searchOrder()" style="background:#4f46e5;color:white;border:none;padding:9px 16px;border-radius:6px;font-weight:bold;cursor:pointer;">Check</button>
+      </div>
+      <div id="trackResults" style="margin-top:12px;max-height:260px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Order Receipt Modal -->
+  <div class="modal-overlay" id="receiptModal" onclick="if(event.target===this) closeReceiptModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeReceiptModal()">✕</button>
+      <h3 style="margin-top:0;color:#059669;">🎉 Order Confirmed — Receipt</h3>
+      <div id="receiptContent"></div>
+    </div>
+  </div>
+
+  <!-- Slide-out Cart Drawer -->
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h2>Your Cart</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button onclick="clearCart()" style="background:#fee2e2;color:#dc2626;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">Clear</button>
+        <button class="close-btn" onclick="toggleCart()">✕</button>
+      </div>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <p class="empty-msg">Abhi aapka cart khali hai.</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="ship-meter" id="shipMeter">Add items worth Rs. 3,000+ for FREE delivery.</div>
+      <span class="promo-chip" onclick="quickApplyPromo()">✨ Apply VIBE10 (10% Off)</span>
+      <div class="promo-box">
+        <input type="text" id="promoInput" placeholder="Promo code (VIBE10)" />
+        <button onclick="applyPromo()">Apply</button>
+      </div>
+      <div class="summary-row">
+        <span>Subtotal:</span>
+        <span>Rs. <span id="subTotal">0</span></span>
+      </div>
+      <div class="summary-row discount-row" id="discountRow" style="display:none;">
+        <span>Discount (10%):</span>
+        <span>- Rs. <span id="discountAmount">0</span></span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery:</span>
+        <span id="deliveryFeeText">Rs. 150</span>
+      </div>
+      <div class="summary-row total-row">
+        <span>Total:</span>
+        <span>Rs. <span id="finalTotal">0</span></span>
+      </div>
+
+      <input type="text" id="custName" placeholder="Aapka Naam" style="width:100%;padding:8px;margin-top:10px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <input type="text" id="custPhone" placeholder="Mobile Number (03xx...)" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <input type="text" id="custAddress" placeholder="Delivery Address" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <input type="text" id="custNote" placeholder="Special Note (optional)" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <select id="paymentMethod" onchange="toggleJazzCashInfo()" style="width:100%;padding:8px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:6px;background:white;">
+        <option value="COD">Cash on Delivery (COD)</option>
+        <option value="JazzCash">JazzCash Transfer</option>
+      </select>
+
+      <div class="jc-box" id="jazzcashInfoBox">
+        <strong>JazzCash Details:</strong><br />
+        Account: <span id="jcNumText">0300-0000000</span> (<span id="jcTitleText">VibeMart Store</span>)<br />
+        Payment bhej kar order confirm karein.
+      </div>
+
+      <button class="checkout-btn" onclick="placeOrder()">Confirm Order</button>
+    </div>
+  </aside>
+
+  <script src="/static/script.js"></script>
+</body>
+</html>
