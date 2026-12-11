@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeMart - Next-Gen Online Store</title>
+  <link rel="stylesheet" href="/static/style.css" />
+  <style>
+    .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .auth-link-btn { background: #4f46e5; color: white; text-decoration: none; padding: 9px 14px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+    .seller-link-btn { background: #0f766e; color: white; text-decoration: none; padding: 9px 14px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+    .spin-nav-btn { background: linear-gradient(135deg, #f59e0b, #ea580c); color: white; border: none; padding: 9px 14px; border-radius: 99px; font-weight: 800; cursor: pointer; font-size: 12px; box-shadow: 0 4px 12px rgba(234,88,12,0.28); }
+    .track-btn { background: #111827; color: white; border: none; padding: 10px 14px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .wish-btn { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 9px 14px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 360px; display: flex; align-items: center; }
+    .search-wrap .search-input { width: 100%; max-width: none; padding-right: 30px; }
+    .clear-search-btn { position: absolute; right: 10px; background: none; border: none; color: #64748b; font-size: 14px; cursor: pointer; display: none; }
+    .clear-search-btn.show { display: inline; }
+    .flash-banner { max-width: 1160px; margin: 18px auto 0; padding: 0 20px; }
+    .flash-box { background: linear-gradient(90deg, #ea580c, #f97316, #f59e0b); color: white; padding: 12px 18px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; box-shadow: 0 6px 20px rgba(234,88,12,0.2); }
+    .flash-pill { background: #111827; color: #facc15; padding: 4px 10px; border-radius: 99px; font-size: 11px; font-weight: 800; letter-spacing: 0.4px; }
+    .flash-action { background: white; color: #ea580c; border: none; padding: 7px 14px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .reset-btn { background: #e2e8f0; color: #1e293b; border: none; padding: 8px 12px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    .budget-btn { background: #eef2ff; color: #3730a3; border: 1px solid #c7d2fe; padding: 8px 12px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 12px; }
+    .budget-btn.active { background: #4f46e5; color: white; border-color: #4f46e5; }
+    .results-bar { display: flex; justify-content: space-between; align-items: center; margin: 12px 0 6px; font-size: 13px; color: #475569; font-weight: 600; flex-wrap: wrap; gap: 8px; }
+    .seller-tag-link { color: #4f46e5; text-decoration: underline; cursor: pointer; font-weight: 600; }
+    .stock-pill { font-size: 11px; font-weight: 700; color: #059669; margin-bottom: 6px; }
+    .stock-pill.low { color: #dc2626; }
+    .product-card { transition: transform 0.18s ease, box-shadow 0.18s ease; position: relative; }
+    .product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
+    .cmp-card-btn { margin-top: 6px; width: 100%; background: #f8fafc; color: #334155; border: 1px solid #cbd5e1; padding: 6px 10px; border-radius: 8px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .cmp-card-btn.selected { background: #eef2ff; color: #4338ca; border-color: #6366f1; }
+    .compare-bar { display: none; position: fixed; bottom: 20px; left: 20px; background: #111827; color: white; padding: 10px 14px; border-radius: 14px; z-index: 160; box-shadow: 0 12px 28px rgba(15,23,42,0.3); align-items: center; gap: 10px; flex-wrap: wrap; max-width: calc(100vw - 40px); }
+    .compare-bar.show { display: flex; }
+    .cmp-go-btn { background: #facc15; color: #111827; border: none; padding: 7px 12px; border-radius: 8px; font-weight: 800; font-size: 12px; cursor: pointer; }
+    .cmp-clr-btn { background: #334155; color: #e2e8f0; border: none; padding: 7px 10px; border-radius: 8px; font-weight: 700; font-size: 11px; cursor: pointer; }
+    .cmp-table-wrap { overflow-x: auto; }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .cmp-table th, .cmp-table td { border: 1px solid #e2e8f0; padding: 8px; text-align: left; vertical-align: top; }
+    .cmp-table th { background: #f8fafc; color: #0f172a; }
+    .cmp-thumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; display: block; margin-bottom: 6px; }
+    .combo-section { max-width: 1160px; margin: 24px auto 0; padding: 0 20px; }
+    .combo-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .combo-head h2 { margin: 0; font-size: 20px; color: #111827; }
+    .combo-head p { margin: 0; font-size: 13px; color: #64748b; }
+    .combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .combo-card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(15,23,42,0.05); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .combo-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.1); }
+    .combo-img { width: 100%; height: 155px; object-fit: cover; background: #f8fafc; }
+    .combo-body { padding: 14px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .combo-badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; margin-bottom: 8px; }
+    .combo-title { margin: 0 0 6px; font-size: 16px; color: #111827; }
+    .combo-items { margin: 0 0 12px; font-size: 12px; color: #475569; line-height: 1.45; }
+    .combo-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+    .combo-price { font-size: 18px; font-weight: 800; color: #111827; }
+    .combo-old { font-size: 13px; color: #94a3b8; text-decoration: line-through; }
+    .combo-btn { width: 100%; background: #4f46e5; color: white; border: none; padding: 10px 14px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .combo-btn:hover { background: #4338ca; }
+    .recent-section { max-width: 1160px; margin: 28px auto 0; padding: 0 20px; display: none; }
+    .recent-section.show { display: block; }
+    .recent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .recent-section h3 { margin: 0; font-size: 17px; color: #111827; }
+    .recent-clear-btn { background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; padding: 5px 10px; border-radius: 99px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .recent-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; }
+    .recent-card { background: white; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+    .recent-card img { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; }
+    .ship-meter { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; font-size: 12px; font-weight: 600; padding: 7px 10px; border-radius: 8px; margin-bottom: 8px; }
+    .promo-chip { display: inline-block; background: #eef2ff; color: #4338ca; border: 1px dashed #818cf8; padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-bottom: 8px; }
+    .card-top-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .heart-icon { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 50%; width: 32px; height: 32px; cursor: pointer; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; }
+    .heart-icon.active { background: #ffe4e6; border-color: #fda4af; color: #e11d48; }
+    .qv-wish-btn { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 9px 12px; border-radius: 8px; font-weight: 700; font-size: 12px; cursor: pointer; }
+    .qv-wish-btn.active { background: #e11d48; color: white; border-color: #e11d48; }
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.65); z-index: 200; justify-content: center; align-items: center; padding: 16px; }
+    .modal-overlay.show { display: flex; }
+    .modal-box { background: white; border-radius: 14px; max-width: 520px; width: 100%; padding: 22px; position: relative; box-shadow: 0 20px 50px rgba(0,0,0,0.25); }
+    .modal-box.wide { max-width: 740px; }
+    .modal-close { position: absolute; top: 14px; right: 16px; background: none; border: none; font-size: 20px; cursor: pointer; }
+    .qv-body { display: grid; grid-template-columns: 1fr 1.2fr; gap: 18px; align-items: center; }
+    .qv-body img { width: 100%; height: 210px; object-fit: cover; border-radius: 10px; }
+    .track-row { border: 1px solid #e2e8f0; border-radius: 8px; padding: 10px; margin-top: 10px; font-size: 13px; }
+    .step-bar { display: flex; gap: 6px; margin-top: 8px; font-size: 11px; font-weight: 700; }
+    .step-pill { flex: 1; text-align: center; padding: 4px 6px; border-radius: 6px; background: #f1f5f9; color: #64748b; }
+    .step-pill.done { background: #dcfce7; color: #15803d; }
+    .cancel-ord-btn { background: #fee2e2; color: #dc2626; border: none; padding: 4px 9px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer; margin-left: 8px; }
+    .jc-box { display: none; background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; padding: 9px 11px; border-radius: 8px; font-size: 12px; margin-bottom: 8px; }
+    .receipt-box { border: 1px dashed #94a3b8; background: #f8fafc; padding: 14px; border-radius: 10px; font-size: 13px; line-height: 1.6; }
+    .wa-receipt-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; margin-top: 12px; background: #16a34a; color: white; text-decoration: none; padding: 10px 14px; border-radius: 9px; font-weight: 800; font-size: 13px; }
+    .wa-receipt-btn:hover { background: #15803d; }
+    .deal-strip { max-width: 1160px; margin: 28px auto 0; padding: 0 20px; }
+    .deal-card { background: linear-gradient(120deg, #1e1b4b, #312e81); color: white; padding: 20px 24px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .deal-form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .deal-form input { padding: 9px 12px; border-radius: 8px; border: none; min-width: 210px; font-size: 13px; }
+    .deal-form button { background: #facc15; color: #111827; border: none; padding: 9px 16px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13px; }
+    .site-footer { background: #111827; color: #e2e8f0; padding: 26px 20px; margin-top: 28px; font-size: 13px; }
+    .footer-inner { max-width: 1160px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .footer-links a { color: #facc15; text-decoration: none; font-weight: 600; margin-left: 14px; }
+    .float-dock { position: fixed; bottom: 20px; right: 20px; display: flex; gap: 8px; align-items: center; z-index: 150; }
+    .msg-float-btn { background: #4f46e5; color: white; border: none; padding: 11px 15px; border-radius: 99px; font-weight: 700; font-size: 13px; box-shadow: 0 8px 24px rgba(79,70,229,0.35); cursor: pointer; }
+    .wa-float { background: #16a34a; color: white; text-decoration: none; padding: 11px 15px; border-radius: 99px; font-weight: 700; font-size: 13px; box-shadow: 0 8px 24px rgba(22,163,74,0.35); }
+    .chat-widget { display: none; position: fixed; bottom: 72px; right: 20px; width: 320px; max-width: calc(100vw - 32px); background: white; border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,0.25); border: 1px solid #e2e8f0; overflow: hidden; z-index: 180; }
+    .chat-widget.open { display: block; }
+    .chat-head { background: #4f46e5; color: white; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-weight: 700; font-size: 13px; }
+    .chat-body { padding: 12px; max-height: 280px; overflow-y: auto; font-size: 12px; }
+    .quick-q-list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+    .quick-q-btn { background: #eef2ff; color: #3730a3; border: none; padding: 4px 8px; border-radius: 99px; font-size: 11px; font-weight: 600; cursor: pointer; }
+    .msg-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; margin-top: 6px; }
+    .chat-form { padding: 10px 12px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
+    .chat-form input { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; }
+    .wheel-stage { position: relative; width: 240px; height: 240px; margin: 14px auto; }
+    .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #111827; z-index: 5; }
+    .wheel-disc { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #111827; position: relative; overflow: hidden; transition: transform 4s cubic-bezier(0.17, 0.67, 0.14, 0.99); background: conic-gradient(#4f46e5 0deg 60deg, #f59e0b 60deg 120deg, #10b981 120deg 180deg, #ec4899 180deg 240deg, #06b6d4 240deg 300deg, #8b5cf6 300deg 360deg); box-shadow: 0 10px 28px rgba(15,23,42,0.22); }
+    .wheel-center { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: #111827; color: #facc15; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 3px solid white; z-index: 4; }
+    .wheel-labels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; font-size: 11px; font-weight: 700; text-align: center; }
+    .wheel-tag { padding: 4px 6px; border-radius: 6px; color: white; }
+    .spin-action-btn { width: 100%; margin-top: 14px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; border: none; padding: 11px 16px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .spin-action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .spin-result-box { display: none; margin-top: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 11px; border-radius: 10px; text-align: center; font-size: 13px; }
+    @media (max-width: 600px) { .qv-body { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="promo-bar">
+    🔥 Marketplace Live! Code <strong>VIBE10</strong> = 10% OFF • Apna account banayein aur products bechein (10% Commission)!
+  </div>
+
+  <header class="navbar">
+    <div class="logo">Vibe<span>Mart</span></div>
+    <div class="search-wrap">
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search watches, jewellery, makeup..."
+        oninput="handleSearchInput()"
+      />
+      <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="clearSearchInput()" title="Clear search">✕</button>
+    </div>
+    <div class="nav-actions">
+      <button type="button" class="spin-nav-btn" onclick="openSpinModal()">🎡 Spin &amp; Win</button>
+      {% if current_user_name %}
+        <a class="seller-link-btn" href="/seller">🏪 {{ current_user_name }}</a>
+      {% else %}
+        <a class="auth-link-btn" href="/auth?mode=login">Login / Sign Up</a>
+      {% endif %}
+      <button class="wish-btn" onclick="openWishlistModal()">❤️ Saved (<span id="wishCount">0</span>)</button>
+      <button class="track-btn" onclick="openTrackModal()">📦 Track Order</button>
+      <button class="cart-toggle" onclick="toggleCart()">
+        🛒 Cart (<span id="cartCount">0</span>)
+      </button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-content">
+      <span class="badge">MULTI-VENDOR MARKETPLACE 2026</span>
+      <h1>Shop Smarter — Or Sell Your Own Products</h1>
+      <p>Sellers apna account bana kar products list kar sakte hain, aur har order par 10% commission calculate hota hai.</p>
+    </div>
+  </section>
+
+  <div class="flash-banner">
+    <div class="flash-box">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="flash-pill">⚡ FLASH SALE</span>
+        <strong>Budget Picks Under Rs. 2,000 &amp; 10% Code VIBE10 Live!</strong>
+      </div>
+      <button class="flash-action" onclick="activateFlashDeals()">Shop Flash Deals</button>
+    </div>
+  </div>
+
+  <section class="combo-section" id="comboSection">
+    <div class="combo-head">
+      <h2>🎁 Smart Combo Bundles</h2>
+      <p>Matching items ek saath lein aur extra combo discount paayein</p>
+    </div>
+    <div class="combo-grid" id="comboGrid"></div>
+  </section>
+
+  <main class="main-container">
+    <div class="toolbar">
+      <div class="categories">
+        <button class="cat-btn active" onclick="filterCategory('All', this)">All Products</button>
+        <button class="cat-btn" onclick="filterCategory('Jewellery', this)">💍 Jewellery</button>
+        <button class="cat-btn" onclick="filterCategory('Makeup', this)">💄 Makeup</button>
+        <button class="cat-btn" onclick="filterCategory('Tech', this)">Tech &amp; Gadgets</button>
+        <button class="cat-btn" onclick="filterCategory('Fashion', this)">Fashion</button>
+        <button class="cat-btn" onclick="filterCategory('Lifestyle', this)">Lifestyle</button>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+        <select id="sellerSelect" class="sort-select" onchange="renderProducts()">
+          <option value="All">Seller: All</option>
+        </select>
+        <button class="budget-btn" id="inStockBtn" onclick="toggleInStock()">In Stock Only</button>
+        <button class="budget-btn" id="under2kBtn" onclick="toggleUnder2k()">Under Rs. 2,000</button>
+        <button class="reset-btn" onclick="resetFilters()">Reset Filters</button>
+        <select id="sortSelect" class="sort-select" onchange="renderProducts()">
+          <option value="default">Sort: Featured</option>
+          <option value="low-high">Price: Low to High</option>
+          <option value="high-low">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="results-bar">
+      <span id="resultsCounter">Loading products...</span>
+      <span id="freeShipHint">Free delivery on orders Rs. 3,000+</span>
+    </div>
+
+    <div class="products-grid" id="productsGrid"></div>
+  </main>
+
+  <section class="recent-section" id="recentSection">
+    <div class="recent-head">
+      <h3>👀 Recently Viewed</h3>
+      <button class="recent-clear-btn" onclick="clearRecentlyViewed()">Clear</button>
+    </div>
+    <div class="recent-grid" id="recentGrid"></div>
+  </section>
+
+  <section class="deal-strip">
+    <div class="deal-card">
+      <div>
+        <strong>⚡ Flash Deal Alerts</strong>
+        <div style="font-size:13px;color:#c7d2fe;margin-top:3px;">Naye seller drops aur special discounts ki khabar sab se pehle paayein.</div>
+      </div>
+      <div class="deal-form">
+        <input type="text" id="dealContactInput" placeholder="Phone (03xx...) ya Email" />
+        <button onclick="subscribeDealAlert()">Notify Me</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>
+        <strong>VibeMart</strong> — Built by <strong>Muhammad Ahmad</strong> • JazzCash: <span id="footerJc">0300-0000000</span> | WhatsApp: <span id="footerWa">923000000000</span>
+      </div>
+      <div class="footer-links">
+        <a href="/auth?mode=signup">Sell on VibeMart</a>
+        <a href="/admin">Admin Panel</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Floating Compare Bar -->
+  <div class="compare-bar" id="compareBar">
+    <span style="font-size:12px;font-weight:700;">⚖️ Compare (<span id="compareCount">0</span>/3)</span>
+    <button type="button" class="cmp-go-btn" onclick="openCompareModal()">Compare Now</button>
+    <button type="button" class="cmp-clr-btn" onclick="clearCompareList()">Clear</button>
+  </div>
+
+  <!-- Daraz-Style Messages Box + WhatsApp -->
+  <div class="chat-widget" id="chatWidget">
+    <div class="chat-head">
+      <span>💬 VibeMart Messages</span>
+      <button onclick="toggleChatWidget()" style="background:none;border:none;color:white;font-size:15px;cursor:pointer;">✕</button>
+    </div>
+    <div class="chat-body">
+      <div class="quick-q-list">
+        <button type="button" class="quick-q-btn" onclick="fillQuickMsg('Delivery charges kitne hain?')">Delivery charges?</button>
+        <button type="button" class="quick-q-btn" onclick="fillQuickMsg('JazzCash payment kaise karoon?')">JazzCash info?</button>
+        <button type="button" class="quick-q-btn" onclick="fillQuickMsg('Order cancel ya track kaise karoon?')">Track / Cancel?</button>
+      </div>
+      <div id="chatAutoReply" style="background:#eef2ff;color:#1e1b4b;padding:7px 9px;border-radius:8px;font-weight:600;">
+        Assalam-o-Alaikum! Koi sawal ho to yahan message bhein ya WhatsApp par rabta karein.
+      </div>
+      <div id="recentSupportMsgs"></div>
+    </div>
+    <div class="chat-form">
+      <input type="text" id="chatSenderName" placeholder="Aapka Naam" />
+      <div style="display:flex;gap:6px;">
+        <input type="text" id="chatMsgInput" placeholder="Apna message likhein..." style="flex:1;" />
+        <button type="button" onclick="sendSupportMessage()" style="background:#4f46e5;color:white;border:none;padding:7px 12px;border-radius:7px;font-weight:700;font-size:12px;cursor:pointer;">Send</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="float-dock">
+    <button type="button" class="msg-float-btn" onclick="toggleChatWidget()">💬 Messages</button>
+    <a id="waFloatLink" class="wa-float" href="https://wa.me/923000000000" target="_blank">WhatsApp</a>
+  </div>
+
+  <!-- Compare Modal -->
+  <div class="modal-overlay" id="compareModal" onclick="if(event.target===this) closeCompareModal()">
+    <div class="modal-box wide">
+      <button class="modal-close" onclick="closeCompareModal()">✕</button>
+      <h3 style="margin-top:0;">⚖️ Side-by-Side Product Comparison</h3>
+      <div class="cmp-table-wrap" id="compareTableContent"></div>
+    </div>
+  </div>
+
+  <!-- Spin-to-Win Lucky Wheel Modal -->
+  <div class="modal-overlay" id="spinModal" onclick="if(event.target===this) closeSpinModal()">
+    <div class="modal-box" style="max-width:410px;text-align:center;">
+      <button class="modal-close" onclick="closeSpinModal()">✕</button>
+      <h3 style="margin:0 0 4px;">🎡 VibeMart Spin &amp; Win</h3>
+      <p style="margin:0;font-size:12px;color:#64748b;">Wheel ghumayein aur instant discount code jeetein!</p>
+      <div class="wheel-stage">
+        <div class="wheel-pointer"></div>
+        <div class="wheel-disc" id="wheelDisc"></div>
+        <div class="wheel-center">VIBE</div>
+      </div>
+      <div class="wheel-labels">
+        <span class="wheel-tag" style="background:#4f46e5;">10% OFF</span>
+        <span class="wheel-tag" style="background:#f59e0b;">VIP 10%</span>
+        <span class="wheel-tag" style="background:#10b981;">Free Ship</span>
+        <span class="wheel-tag" style="background:#ec4899;">10% Bonus</span>
+        <span class="wheel-tag" style="background:#06b6d4;">Mega 10%</span>
+        <span class="wheel-tag" style="background:#8b5cf6;">Lucky 10%</span>
+      </div>
+      <button type="button" class="spin-action-btn" id="spinBtn" onclick="spinLuckyWheel()">Spin Now</button>
+      <div class="spin-result-box" id="spinResultBox"></div>
+    </div>
+  </div>
+
+  <!-- Quick View Modal -->
+  <div class="modal-overlay" id="qvModal" onclick="if(event.target===this) closeQvModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeQvModal()">✕</button>
+      <div id="qvContent"></div>
+    </div>
+  </div>
+
+  <!-- Wishlist Modal -->
+  <div class="modal-overlay" id="wishModal" onclick="if(event.target===this) closeWishModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeWishModal()">✕</button>
+      <h3 style="margin-top:0;">❤️ Saved Wishlist</h3>
+      <div id="wishListContent"></div>
+    </div>
+  </div>
+
+  <!-- Order Tracking Modal -->
+  <div class="modal-overlay" id="trackModal" onclick="if(event.target===this) closeTrackModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeTrackModal()">✕</button>
+      <h3 style="margin-top:0;">📦 Track Your Order</h3>
+      <p style="font-size:13px;color:#64748b;">Apna Order ID (maslan 1) ya Mobile Number likhein:</p>
+      <div style="display:flex;gap:8px;">
+        <input type="text" id="trackInput" placeholder="Order ID ya 03xx..." style="flex:1;padding:9px;border:1px solid #cbd5e1;border-radius:6px;" />
+        <button onclick="searchOrder()" style="background:#4f46e5;color:white;border:none;padding:9px 16px;border-radius:6px;font-weight:bold;cursor:pointer;">Check</button>
+      </div>
+      <div id="trackResults" style="margin-top:12px;max-height:260px;overflow-y:auto;"></div>
+    </div>
+  </div>
+
+  <!-- Order Receipt Modal -->
+  <div class="modal-overlay" id="receiptModal" onclick="if(event.target===this) closeReceiptModal()">
+    <div class="modal-box">
+      <button class="modal-close" onclick="closeReceiptModal()">✕</button>
+      <h3 style="margin-top:0;color:#059669;">🎉 Order Confirmed — Receipt</h3>
+      <div id="receiptContent"></div>
+    </div>
+  </div>
+
+  <!-- Slide-out Cart Drawer -->
+  <aside class="cart-drawer" id="cartDrawer">
+    <div class="cart-header">
+      <h2>Your Cart</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button onclick="clearCart()" style="background:#fee2e2;color:#dc2626;border:none;padding:5px 9px;border-radius:6px;font-size:11px;font-weight:bold;cursor:pointer;">Clear</button>
+        <button class="close-btn" onclick="toggleCart()">✕</button>
+      </div>
+    </div>
+
+    <div class="cart-items" id="cartItems">
+      <p class="empty-msg">Abhi aapka cart khali hai.</p>
+    </div>
+
+    <div class="cart-footer">
+      <div class="ship-meter" id="shipMeter">Add items worth Rs. 3,000+ for FREE delivery.</div>
+      <span class="promo-chip" onclick="quickApplyPromo()">✨ Apply VIBE10 (10% Off)</span>
+      <div class="promo-box">
+        <input type="text" id="promoInput" placeholder="Promo code (VIBE10)" />
+        <button onclick="applyPromo()">Apply</button>
+      </div>
+      <div class="summary-row">
+        <span>Subtotal:</span>
+        <span>Rs. <span id="subTotal">0</span></span>
+      </div>
+      <div class="summary-row discount-row" id="discountRow" style="display:none;">
+        <span>Discount (10%):</span>
+        <span>- Rs. <span id="discountAmount">0</span></span>
+      </div>
+      <div class="summary-row">
+        <span>Delivery:</span>
+        <span id="deliveryFeeText">Rs. 150</span>
+      </div>
+      <div class="summary-row total-row">
+        <span>Total:</span>
+        <span>Rs. <span id="finalTotal">0</span></span>
+      </div>
+
+      <input type="text" id="custName" placeholder="Aapka Naam" style="width:100%;padding:8px;margin-top:10px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <input type="text" id="custPhone" placeholder="Mobile Number (03xx...)" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <input type="text" id="custAddress" placeholder="Delivery Address" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <input type="text" id="custNote" placeholder="Special Note (optional)" style="width:100%;padding:8px;margin-bottom:6px;border:1px solid #cbd5e1;border-radius:6px;" />
+      <select id="paymentMethod" onchange="toggleJazzCashInfo()" style="width:100%;padding:8px;margin-bottom:8px;border:1px solid #cbd5e1;border-radius:6px;background:white;">
+        <option value="COD">Cash on Delivery (COD)</option>
+        <option value="JazzCash">JazzCash Transfer</option>
+      </select>
+
+      <div class="jc-box" id="jazzcashInfoBox">
+        <strong>JazzCash Details:</strong><br />
+        Account: <span id="jcNumText">0300-0000000</span> (<span id="jcTitleText">VibeMart Store</span>)<br />
+        Payment bhej kar order confirm karein.
+      </div>
+
+      <button class="checkout-btn" onclick="placeOrder()">Confirm Order</button>
+    </div>
+  </aside>
+
+  <script src="/static/script.js"></script>
+  <script>
+    const FALLBACK_IMG = "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500";
+    let loadedCombos = [];
+    let currentWheelDeg = 0;
+    let compareIds = [];
+    let productSnapshotByName = {};
+
+    function attachBrokenImageFallback() {
+      document.querySelectorAll("img").forEach((img) => {
+        if (img.dataset.fbBound) return;
+        img.dataset.fbBound = "1";
+        img.addEventListener("error", () => {
+          if (img.src !== FALLBACK_IMG) {
+            img.src = FALLBACK_IMG;
+          }
+        });
+      });
+    }
+
+    function extractProductFromCard(card) {
+      const titleEl = card.querySelector("h3, h4, .product-title") || Array.from(card.querySelectorAll("h1,h2,h3,h4")).find(Boolean);
+      const name = titleEl ? titleEl.textContent.trim() : "Product";
+      const imgEl = card.querySelector("img");
+      const img = (imgEl && imgEl.src) || FALLBACK_IMG;
+      const text = card.innerText || "";
+      const priceMatch = text.match(/Rs\.?\s*([\d,]+)/i);
+      const priceText = priceMatch ? `Rs. ${priceMatch[1]}` : "N/A";
+      const sellerMatch = text.match(/By\s+([^\n•]+)/i);
+      const seller = sellerMatch ? sellerMatch[1].trim() : "VibeMart Official";
+      const stockMatch = text.match(/(\d+\s+in\s+stock|out\s+of\s+stock)/i);
+      const stock = stockMatch ? stockMatch[1] : "Available";
+      const discMatch = text.match(/(\d+%\s*OFF|NEW)/i);
+      const discount = discMatch ? discMatch[1] : "Standard";
+      const id = name.toLowerCase().replace(/\s+/g, "-");
+      productSnapshotByName[id] = { id, name, img, priceText, seller, stock, discount };
+      return productSnapshotByName[id];
+    }
+
+    function syncCompareButtons() {
+      const grid = document.getElementById("productsGrid");
+      if (!grid) return;
+
+      grid.querySelectorAll(".product-card").forEach((card) => {
+        const info = extractProductFromCard(card);
+        let btn = card.querySelector(".cmp-card-btn");
+        if (!btn) {
+          btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cmp-card-btn";
+          card.appendChild(btn);
+        }
+        const isSel = compareIds.includes(info.id);
+        btn.classList.toggle("selected", isSel);
+        btn.textContent = isSel ? "✓ Selected to Compare" : "⚖️ Compare";
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          toggleCompareItem(info.id);
+        };
+      });
+
+      const bar = document.getElementById("compareBar");
+      const countEl = document.getElementById("compareCount");
+      if (bar && countEl) {
+        countEl.textContent = compareIds.length;
+        bar.classList.toggle("show", compareIds.length >= 2);
+      }
+    }
+
+    function toggleCompareItem(id) {
+      if (compareIds.includes(id)) {
+        compareIds = compareIds.filter((x) => x !== id);
+      } else {
+        if (compareIds.length >= 3) {
+          compareIds.shift();
+        }
+        compareIds.push(id);
+      }
+      syncCompareButtons();
+    }
+
+    function clearCompareList() {
+      compareIds = [];
+      syncCompareButtons();
+      closeCompareModal();
+    }
+
+    function openCompareModal() {
+      const items = compareIds.map((id) => productSnapshotByName[id]).filter(Boolean);
+      const wrap = document.getElementById("compareTableContent");
+      if (!wrap || !items.length) return;
+
+      wrap.innerHTML = `
+        <table class="cmp-table">
+          <thead>
+            <tr>
+              <th>Feature</th>
+              ${items.map((it) => `<th><img class="cmp-thumb" src="${it.img}" alt="${it.name}" />${it.name}</th>`).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>Price</strong></td>${items.map((it) => `<td><strong>${it.priceText}</strong></td>`).join("")}</tr>
+            <tr><td><strong>Offer</strong></td>${items.map((it) => `<td>${it.discount}</td>`).join("")}</tr>
+            <tr><td><strong>Availability</strong></td>${items.map((it) => `<td>${it.stock}</td>`).join("")}</tr>
+            <tr><td><strong>Seller</strong></td>${items.map((it) => `<td>${it.seller}</td>`).join("")}</tr>
+          </tbody>
+        </table>
+      `;
+      attachBrokenImageFallback();
+      const modal = document.getElementById("compareModal");
+      if (modal) modal.classList.add("show");
+    }
+
+    function closeCompareModal() {
+      const modal = document.getElementById("compareModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    function readStoredCart() {
+      if (Array.isArray(window.cart)) return window.cart;
+      try {
+        const raw = localStorage.getItem("vibemart_cart");
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeStoredCart(items) {
+      window.cart = items;
+      try {
+        localStorage.setItem("vibemart_cart", JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function addComboToCart(bundleId) {
+      const bundle = loadedCombos.find((b) => Number(b.id) === Number(bundleId));
+      if (!bundle) return;
+
+      const cartKey = `bundle-${bundle.id}`;
+      const items = readStoredCart();
+      const existing = items.find((i) => String(i.id) === cartKey);
+
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + 1;
+      } else {
+        items.push({
+          id: cartKey,
+          name: `${bundle.title} (Combo)`,
+          price: Number(bundle.price),
+          qty: 1,
+          img: bundle.img || FALLBACK_IMG
+        });
+      }
+
+      writeStoredCart(items);
+
+      if (typeof renderCart === "function") {
+        renderCart();
+      } else {
+        const countEl = document.getElementById("cartCount");
+        if (countEl) {
+          countEl.textContent = items.reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
+        }
+      }
+
+      if (typeof toggleCart === "function") {
+        const drawer = document.getElementById("cartDrawer");
+        if (drawer && !drawer.classList.contains("open")) {
+          toggleCart();
+        }
+      }
+    }
+
+    async function loadComboBundles() {
+      const grid = document.getElementById("comboGrid");
+      const section = document.getElementById("comboSection");
+      if (!grid || !section) return;
+
+      try {
+        const res = await fetch("/api/bundles");
+        if (!res.ok) throw new Error("Failed to load bundles");
+        const bundles = await res.json();
+        loadedCombos = Array.isArray(bundles) ? bundles : [];
+
+        if (!loadedCombos.length) {
+          section.style.display = "none";
+          return;
+        }
+
+        section.style.display = "block";
+        grid.innerHTML = loadedCombos
+          .map(
+            (b) => `
+          <div class="combo-card">
+            <img class="combo-img" src="${b.img || FALLBACK_IMG}" alt="${b.title}" loading="lazy" />
+            <div class="combo-body">
+              <div>
+                <span class="combo-badge">${b.savingsBadge || "Combo Deal"}</span>
+                <h3 class="combo-title">${b.title}</h3>
+                <p class="combo-items">Includes: ${b.itemsSummary}</p>
+              </div>
+              <div>
+                <div class="combo-price-row">
+                  <span class="combo-price">Rs. ${Number(b.price).toLocaleString()}</span>
+                  ${b.oldPrice ? `<span class="combo-old">Rs. ${Number(b.oldPrice).toLocaleString()}</span>` : ""}
+                </div>
+                <button type="button" class="combo-btn" onclick="addComboToCart(${b.id})">
+                  + Add Combo to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+        attachBrokenImageFallback();
+      } catch (err) {
+        section.style.display = "none";
+      }
+    }
+
+    function enhanceReceiptModal() {
+      const receiptContent = document.getElementById("receiptContent");
+      if (!receiptContent) return;
+      const text = (receiptContent.innerText || "").trim();
+      if (!text || receiptContent.dataset.waEnhanced === "1") return;
+
+      const waSpan = document.getElementById("footerWa");
+      const waDigits = ((waSpan && waSpan.textContent) || "923000000000").replace(/\D/g, "") || "923000000000";
+      const waMsg = encodeURIComponent(`Assalam-o-Alaikum VibeMart! Order Details:\n${text}`);
+      const link = document.createElement("a");
+      link.className = "wa-receipt-btn";
+      link.target = "_blank";
+      link.href = `https://wa.me/${waDigits}?text=${waMsg}`;
+      link.textContent = "📲 Send Order Summary on WhatsApp";
+      receiptContent.appendChild(link);
+      receiptContent.dataset.waEnhanced = "1";
+    }
+
+    function openSpinModal() {
+      const modal = document.getElementById("spinModal");
+      if (modal) modal.classList.add("show");
+    }
+
+    function closeSpinModal() {
+      const modal = document.getElementById("spinModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    function applyWonCode() {
+      const input = document.getElementById("promoInput");
+      if (input) input.value = "VIBE10";
+      if (typeof applyPromo === "function") applyPromo();
+      closeSpinModal();
+      const drawer = document.getElementById("cartDrawer");
+      if (drawer && !drawer.classList.contains("open") && typeof toggleCart === "function") {
+        toggleCart();
+      }
+    }
+
+    function spinLuckyWheel() {
+      const disc = document.getElementById("wheelDisc");
+      const btn = document.getElementById("spinBtn");
+      const resBox = document.getElementById("spinResultBox");
+      if (!disc || !btn || !resBox) return;
+
+      const prizes = [
+        "10% Instant Discount",
+        "VIP 10% Store Reward",
+        "10% Off + Free Delivery on Rs. 3,000+",
+        "10% Bonus Deal",
+        "Mega 10% Savings",
+        "Lucky 10% Voucher"
+      ];
+      const pick = prizes[Math.floor(Math.random() * prizes.length)];
+      const extraAngle = 1440 + Math.floor(Math.random() * 360);
+      currentWheelDeg += extraAngle;
+
+      btn.disabled = true;
+      btn.textContent = "Spinning...";
+      disc.style.transform = `rotate(${currentWheelDeg}deg)`;
+
+      setTimeout(() => {
+        try {
+          localStorage.setItem("vibemart_spun", "1");
+        } catch (e) {}
+        btn.textContent = "Reward Unlocked!";
+        resBox.style.display = "block";
+        resBox.innerHTML = `
+          🎉 Mubarak ho! Aap ne jeeta: <strong>${pick}</strong><br />
+          Promo Code: <strong>VIBE10</strong><br />
+          <button type="button" onclick="applyWonCode()" style="margin-top:8px;background:#059669;color:white;border:none;padding:7px 14px;border-radius:7px;font-weight:700;cursor:pointer;">
+            Apply Code to Cart
+          </button>
+        `;
+      }, 4100);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadComboBundles();
+      attachBrokenImageFallback();
+      syncCompareButtons();
+
+      const pGrid = document.getElementById("productsGrid");
+      if (pGrid) {
+        const gridObserver = new MutationObserver(() => {
+          attachBrokenImageFallback();
+          syncCompareButtons();
+        });
+        gridObserver.observe(pGrid, { childList: true, subtree: true });
+      }
+
+      const receiptEl = document.getElementById("receiptContent");
+      if (receiptEl) {
+        const rObserver = new MutationObserver(() => {
+          receiptEl.dataset.waEnhanced = "0";
+          setTimeout(enhanceReceiptModal, 50);
+        });
+        rObserver.observe(receiptEl, { childList: true, subtree: true, characterData: true });
+      }
+
+      try {
+        if (!localStorage.getItem("vibemart_spun")) {
+          setTimeout(openSpinModal, 1800);
+        }
+      } catch (e) {}
+    });
+  </script>
+</body>
+</html>
