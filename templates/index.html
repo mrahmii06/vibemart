@@ -28,6 +28,23 @@
     .stock-pill.low { color: #dc2626; }
     .product-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
     .product-card:hover { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(15,23,42,0.08); }
+    .combo-section { max-width: 1160px; margin: 24px auto 0; padding: 0 20px; }
+    .combo-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .combo-head h2 { margin: 0; font-size: 20px; color: #111827; }
+    .combo-head p { margin: 0; font-size: 13px; color: #64748b; }
+    .combo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 16px; }
+    .combo-card { background: white; border: 1px solid #e2e8f0; border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 4px 14px rgba(15,23,42,0.05); transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .combo-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15,23,42,0.1); }
+    .combo-img { width: 100%; height: 155px; object-fit: cover; background: #f8fafc; }
+    .combo-body { padding: 14px; display: flex; flex-direction: column; flex: 1; justify-content: space-between; }
+    .combo-badge { display: inline-block; background: #fef3c7; color: #92400e; font-size: 11px; font-weight: 800; padding: 4px 10px; border-radius: 99px; margin-bottom: 8px; }
+    .combo-title { margin: 0 0 6px; font-size: 16px; color: #111827; }
+    .combo-items { margin: 0 0 12px; font-size: 12px; color: #475569; line-height: 1.45; }
+    .combo-price-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
+    .combo-price { font-size: 18px; font-weight: 800; color: #111827; }
+    .combo-old { font-size: 13px; color: #94a3b8; text-decoration: line-through; }
+    .combo-btn { width: 100%; background: #4f46e5; color: white; border: none; padding: 10px 14px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; }
+    .combo-btn:hover { background: #4338ca; }
     .recent-section { max-width: 1160px; margin: 28px auto 0; padding: 0 20px; display: none; }
     .recent-section.show { display: block; }
     .recent-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
@@ -128,6 +145,14 @@
       <button class="flash-action" onclick="activateFlashDeals()">Shop Flash Deals</button>
     </div>
   </div>
+
+  <section class="combo-section" id="comboSection">
+    <div class="combo-head">
+      <h2>🎁 Smart Combo Bundles</h2>
+      <p>Matching items ek saath lein aur extra combo discount paayein</p>
+    </div>
+    <div class="combo-grid" id="comboGrid"></div>
+  </section>
 
   <main class="main-container">
     <div class="toolbar">
@@ -324,5 +349,114 @@
   </aside>
 
   <script src="/static/script.js"></script>
+  <script>
+    let loadedCombos = [];
+
+    function readStoredCart() {
+      if (Array.isArray(window.cart)) return window.cart;
+      try {
+        const raw = localStorage.getItem("vibemart_cart");
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function writeStoredCart(items) {
+      window.cart = items;
+      try {
+        localStorage.setItem("vibemart_cart", JSON.stringify(items));
+      } catch (e) {}
+    }
+
+    function addComboToCart(bundleId) {
+      const bundle = loadedCombos.find((b) => Number(b.id) === Number(bundleId));
+      if (!bundle) return;
+
+      const cartKey = `bundle-${bundle.id}`;
+      const items = readStoredCart();
+      const existing = items.find((i) => String(i.id) === cartKey);
+
+      if (existing) {
+        existing.qty = (Number(existing.qty) || 1) + 1;
+      } else {
+        items.push({
+          id: cartKey,
+          name: `${bundle.title} (Combo)`,
+          price: Number(bundle.price),
+          qty: 1,
+          img: bundle.img
+        });
+      }
+
+      writeStoredCart(items);
+
+      if (typeof renderCart === "function") {
+        renderCart();
+      } else {
+        const countEl = document.getElementById("cartCount");
+        if (countEl) {
+          countEl.textContent = items.reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
+        }
+      }
+
+      if (typeof toggleCart === "function") {
+        const drawer = document.getElementById("cartDrawer");
+        if (drawer && !drawer.classList.contains("open")) {
+          toggleCart();
+        }
+      }
+    }
+
+    async function loadComboBundles() {
+      const grid = document.getElementById("comboGrid");
+      const section = document.getElementById("comboSection");
+      if (!grid || !section) return;
+
+      try {
+        const res = await fetch("/api/bundles");
+        if (!res.ok) throw new Error("Failed to load bundles");
+        const bundles = await res.json();
+        loadedCombos = Array.isArray(bundles) ? bundles : [];
+
+        if (!loadedCombos.length) {
+          section.style.display = "none";
+          return;
+        }
+
+        section.style.display = "block";
+        grid.innerHTML = loadedCombos
+          .map(
+            (b) => `
+          <div class="combo-card">
+            <img class="combo-img" src="${b.img}" alt="${b.title}" loading="lazy" />
+            <div class="combo-body">
+              <div>
+                <span class="combo-badge">${b.savingsBadge || "Combo Deal"}</span>
+                <h3 class="combo-title">${b.title}</h3>
+                <p class="combo-items">Includes: ${b.itemsSummary}</p>
+              </div>
+              <div>
+                <div class="combo-price-row">
+                  <span class="combo-price">Rs. ${Number(b.price).toLocaleString()}</span>
+                  ${b.oldPrice ? `<span class="combo-old">Rs. ${Number(b.oldPrice).toLocaleString()}</span>` : ""}
+                </div>
+                <button type="button" class="combo-btn" onclick="addComboToCart(${b.id})">
+                  + Add Combo to Cart
+                </button>
+              </div>
+            </div>
+          </div>
+        `
+          )
+          .join("");
+      } catch (err) {
+        section.style.display = "none";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", loadComboBundles);
+  </script>
 </body>
 </html>
