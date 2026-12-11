@@ -726,121 +726,20 @@ def admin():
     )
 
 
-@app.route("/admin/add-bundle", methods=["POST"])
-@admin_required
-def add_bundle():
-    title = request.form["title"].strip()
-    items_summary = request.form["items_summary"].strip()
-    combo_price = int(request.form["combo_price"])
-    original_price = int(request.form["original_price"])
-    savings_badge = (request.form.get("savings_badge") or "").strip()
-    if not savings_badge:
-        diff = max(0, original_price - combo_price)
-        savings_badge = f"Save Rs. {diff}" if diff > 0 else "Combo Deal"
-    img = (request.form.get("img") or "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500").strip()
-
-    conn = sqlite3.connect(DB_NAME)
-    conn.execute(
-        "INSERT INTO combo_bundles (title, items_summary, combo_price, original_price, savings_badge, img, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)",
-        (title, items_summary, combo_price, original_price, savings_badge, img)
-    )
-    conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
-
-
-@app.route("/admin/delete-bundle/<int:bid>")
-@admin_required
-def delete_bundle(bid):
-    conn = sqlite3.connect(DB_NAME)
-    conn.execute("DELETE FROM combo_bundles WHERE id = ?", (bid,))
-    conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
-
-
-@app.route("/admin/message/reply/<int:mid>", methods=["POST"])
-@admin_required
-def reply_support_message(mid):
-    reply_text = (request.form.get("admin_reply") or "").strip()
-    conn = sqlite3.connect(DB_NAME)
-    conn.execute("UPDATE support_messages SET admin_reply = ? WHERE id = ?", (reply_text, mid))
-    conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
-
-
-@app.route("/admin/message/delete/<int:mid>")
-@admin_required
-def delete_support_message(mid):
-    conn = sqlite3.connect(DB_NAME)
-    conn.execute("DELETE FROM support_messages WHERE id = ?", (mid,))
-    conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
-
-
-@app.route("/admin/clone-product/<int:pid>")
-@admin_required
-def clone_product(pid):
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    p = conn.execute("SELECT * FROM products WHERE id = ?", (pid,)).fetchone()
-    if p:
-        conn.execute(
-            "INSERT INTO products (seller_id, seller_name, name, category, price, old_price, discount, stock, description, img) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
-            (p["seller_id"], p["seller_name"], f"{p['name']} (Copy)", p["category"], p["price"], p["old_price"], p["discount"], p["stock"], p["description"], p["img"])
-        )
-        conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
-
-
-@app.route("/admin/seller/toggle-payout/<int:uid>")
-@admin_required
-def toggle_seller_payout(uid):
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    row = conn.execute("SELECT payout_status FROM users WHERE id = ?", (uid,)).fetchone()
-    if row:
-        new_st = "Paid" if (row["payout_status"] or "Unpaid") != "Paid" else "Unpaid"
-        conn.execute("UPDATE users SET payout_status = ? WHERE id = ?", (new_st, uid))
-        conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
-
-
-@app.route("/admin/export-orders")
-@admin_required
-def export_orders_csv():
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    orders = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
-    conn.close()
-
-    output = io.StringIO()
-    writer = csv.writer(output)
-    writer.writerow(["Order ID", "Customer Name", "Phone", "Address", "Note", "Payment", "Items", "Total Amount", "10% Commission", "Status"])
-    for o in orders:
-        comm = o["commission_amount"] if o["commission_amount"] else round(o["total_amount"] * COMMISSION_RATE)
-        writer.writerow([o["id"], o["customer_name"], o["phone"], o["address"], o["note"], o["payment_method"], o["items"], o["total_amount"], comm, o["status"]])
-
-    return Response(
-        output.getvalue(),
-        mimetype="text/csv",
-        headers={"Content-Disposition": "attachment;filename=vibemart_orders.csv"}
-    )
-
-
 @app.route("/admin/save-settings", methods=["POST"])
 @admin_required
-def save_settings():
-    jc_num = request.form["jazzcash_number"].strip()
-    jc_title = request.form["jazzcash_title"].strip()
-    wa_num = "".join(ch for ch in request.form["whatsapp_number"] if ch.isdigit())
+def admin_save_settings():
+    jc_num = (request.form.get("jazzcash_number") or "").strip()
+    jc_title = (request.form.get("jazzcash_title") or "VibeMart Store").strip()
+    wa_num = (request.form.get("whatsapp_number") or "").strip()
     conn = sqlite3.connect(DB_NAME)
     conn.execute(
-        "UPDATE store_settings SET jazzcash_number = ?, jazzcash_title = ?, whatsapp_number = ? WHERE id = 1",
+        """INSERT INTO store_settings (id, jazzcash_number, jazzcash_title, whatsapp_number)
+           VALUES (1, ?, ?, ?)
+           ON CONFLICT(id) DO UPDATE SET
+             jazzcash_number = excluded.jazzcash_number,
+             jazzcash_title = excluded.jazzcash_title,
+             whatsapp_number = excluded.whatsapp_number""",
         (jc_num, jc_title, wa_num)
     )
     conn.commit()
@@ -856,7 +755,7 @@ def add_product():
     price = int(request.form["price"])
     old_price = int(request.form["old_price"])
     stock = int(request.form.get("stock", 15))
-    description = request.form.get("description", "Premium quality product with fast nationwide delivery.").strip()
+    description = (request.form.get("description") or "Premium quality product.").strip()
     img = request.form["img"].strip()
     off = round(((old_price - price) / old_price) * 100) if old_price > price else 0
     discount = f"{off}% OFF" if off > 0 else "NEW"
@@ -871,7 +770,40 @@ def add_product():
     return redirect(url_for("admin"))
 
 
-@app.route("/admin/delete-product/<int:pid>")
+@app.route("/admin/edit-product/<int:pid>", methods=["POST"])
+@admin_required
+def edit_product(pid):
+    name = request.form["name"].strip()
+    price = int(request.form["price"])
+    stock = int(request.form["stock"])
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute(
+        "UPDATE products SET name = ?, price = ?, stock = ? WHERE id = ?",
+        (name, price, stock, pid)
+    )
+    conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/clone-product/<int:pid>")
+@admin_required
+def clone_product(pid):
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT * FROM products WHERE id = ?", (pid,)).fetchone()
+    if row:
+        conn.execute(
+            """INSERT INTO products (seller_id, seller_name, name, category, price, old_price, discount, stock, description, img)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (row["seller_id"], row["seller_name"], f"{row['name']} (Copy)", row["category"], row["price"], row["old_price"], row["discount"], row["stock"], row["description"], row["img"])
+        )
+        conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/delete/<int:pid>")
 @admin_required
 def delete_product(pid):
     conn = sqlite3.connect(DB_NAME)
@@ -881,15 +813,87 @@ def delete_product(pid):
     return redirect(url_for("admin"))
 
 
-@app.route("/admin/order/status/<int:oid>", methods=["POST"])
+@app.route("/admin/order/toggle/<int:oid>")
 @admin_required
-def update_order_status(oid):
-    status = (request.form.get("status") or "Pending").strip()
+def toggle_order_status(oid):
     conn = sqlite3.connect(DB_NAME)
-    conn.execute("UPDATE orders SET status = ? WHERE id = ?", (status, oid))
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT status FROM orders WHERE id = ?", (oid,)).fetchone()
+    if row:
+        new_status = "Pending" if row["status"] == "Delivered" else "Delivered"
+        conn.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, oid))
+        conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/order/delete/<int:oid>")
+@admin_required
+def delete_order(oid):
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute("DELETE FROM orders WHERE id = ?", (oid,))
     conn.commit()
     conn.close()
     return redirect(url_for("admin"))
+
+
+@app.route("/admin/message/reply/<int:mid>", methods=["POST"])
+@admin_required
+def reply_support_message(mid):
+    reply = (request.form.get("admin_reply") or "").strip()
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute("UPDATE support_messages SET admin_reply = ? WHERE id = ?", (reply, mid))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/message/delete/<int:mid>")
+@admin_required
+def delete_support_message(mid):
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute("DELETE FROM support_messages WHERE id = ?", (mid,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/seller/toggle-payout/<int:uid>")
+@admin_required
+def toggle_seller_payout(uid):
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    row = conn.execute("SELECT payout_status FROM users WHERE id = ?", (uid,)).fetchone()
+    if row:
+        new_status = "Paid" if (row["payout_status"] != "Paid") else "Unpaid"
+        conn.execute("UPDATE users SET payout_status = ? WHERE id = ?", (new_status, uid))
+        conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/export-orders")
+@admin_required
+def export_orders():
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
+    conn.close()
+
+    output = io.StringIO()
+    writer = csv.writer(output)
+    writer.writerow(["ID", "Customer", "Phone", "Address", "Payment", "Items", "Total", "Commission", "Seller Payout", "Status"])
+    for r in rows:
+        writer.writerow([
+            r["id"], r["customer_name"], r["phone"], r["address"], r["payment_method"],
+            r["items"], r["total_amount"], r["commission_amount"], r["seller_payout"], r["status"]
+        ])
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=vibemart_orders.csv"}
+    )
 
 
 if __name__ == "__main__":
