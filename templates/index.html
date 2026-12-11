@@ -9,6 +9,7 @@
     .nav-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
     .auth-link-btn { background: #4f46e5; color: white; text-decoration: none; padding: 9px 14px; border-radius: 99px; font-weight: 700; font-size: 12px; }
     .seller-link-btn { background: #0f766e; color: white; text-decoration: none; padding: 9px 14px; border-radius: 99px; font-weight: 700; font-size: 12px; }
+    .spin-nav-btn { background: linear-gradient(135deg, #f59e0b, #ea580c); color: white; border: none; padding: 9px 14px; border-radius: 99px; font-weight: 800; cursor: pointer; font-size: 12px; box-shadow: 0 4px 12px rgba(234,88,12,0.28); }
     .track-btn { background: #111827; color: white; border: none; padding: 10px 14px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .wish-btn { background: #fff1f2; color: #e11d48; border: 1px solid #fecdd3; padding: 9px 14px; border-radius: 99px; font-weight: 600; cursor: pointer; font-size: 13px; }
     .search-wrap { position: relative; flex: 1; min-width: 180px; max-width: 360px; display: flex; align-items: center; }
@@ -93,6 +94,15 @@
     .msg-item { background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 7px 9px; margin-top: 6px; }
     .chat-form { padding: 10px 12px; border-top: 1px solid #e2e8f0; display: flex; flex-direction: column; gap: 6px; }
     .chat-form input { padding: 7px 9px; border: 1px solid #cbd5e1; border-radius: 7px; font-size: 12px; }
+    .wheel-stage { position: relative; width: 240px; height: 240px; margin: 14px auto; }
+    .wheel-pointer { position: absolute; top: -10px; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 22px solid #111827; z-index: 5; }
+    .wheel-disc { width: 100%; height: 100%; border-radius: 50%; border: 6px solid #111827; position: relative; overflow: hidden; transition: transform 4s cubic-bezier(0.17, 0.67, 0.14, 0.99); background: conic-gradient(#4f46e5 0deg 60deg, #f59e0b 60deg 120deg, #10b981 120deg 180deg, #ec4899 180deg 240deg, #06b6d4 240deg 300deg, #8b5cf6 300deg 360deg); box-shadow: 0 10px 28px rgba(15,23,42,0.22); }
+    .wheel-center { position: absolute; inset: 0; margin: auto; width: 54px; height: 54px; border-radius: 50%; background: #111827; color: #facc15; font-weight: 800; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 3px solid white; z-index: 4; }
+    .wheel-labels { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 10px; font-size: 11px; font-weight: 700; text-align: center; }
+    .wheel-tag { padding: 4px 6px; border-radius: 6px; color: white; }
+    .spin-action-btn { width: 100%; margin-top: 14px; background: linear-gradient(135deg, #4f46e5, #7c3aed); color: white; border: none; padding: 11px 16px; border-radius: 10px; font-weight: 800; font-size: 14px; cursor: pointer; }
+    .spin-action-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+    .spin-result-box { display: none; margin-top: 12px; background: #ecfdf5; border: 1px solid #a7f3d0; color: #065f46; padding: 11px; border-radius: 10px; text-align: center; font-size: 13px; }
     @media (max-width: 600px) { .qv-body { grid-template-columns: 1fr; } }
   </style>
 </head>
@@ -115,6 +125,7 @@
       <button type="button" class="clear-search-btn" id="clearSearchBtn" onclick="clearSearchInput()" title="Clear search">✕</button>
     </div>
     <div class="nav-actions">
+      <button type="button" class="spin-nav-btn" onclick="openSpinModal()">🎡 Spin &amp; Win</button>
       {% if current_user_name %}
         <a class="seller-link-btn" href="/seller">🏪 {{ current_user_name }}</a>
       {% else %}
@@ -251,6 +262,30 @@
     <a id="waFloatLink" class="wa-float" href="https://wa.me/923000000000" target="_blank">WhatsApp</a>
   </div>
 
+  <!-- Spin-to-Win Lucky Wheel Modal -->
+  <div class="modal-overlay" id="spinModal" onclick="if(event.target===this) closeSpinModal()">
+    <div class="modal-box" style="max-width:410px;text-align:center;">
+      <button class="modal-close" onclick="closeSpinModal()">✕</button>
+      <h3 style="margin:0 0 4px;">🎡 VibeMart Spin &amp; Win</h3>
+      <p style="margin:0;font-size:12px;color:#64748b;">Wheel ghumayein aur instant discount code jeetein!</p>
+      <div class="wheel-stage">
+        <div class="wheel-pointer"></div>
+        <div class="wheel-disc" id="wheelDisc"></div>
+        <div class="wheel-center">VIBE</div>
+      </div>
+      <div class="wheel-labels">
+        <span class="wheel-tag" style="background:#4f46e5;">10% OFF</span>
+        <span class="wheel-tag" style="background:#f59e0b;">VIP 10%</span>
+        <span class="wheel-tag" style="background:#10b981;">Free Ship</span>
+        <span class="wheel-tag" style="background:#ec4899;">10% Bonus</span>
+        <span class="wheel-tag" style="background:#06b6d4;">Mega 10%</span>
+        <span class="wheel-tag" style="background:#8b5cf6;">Lucky 10%</span>
+      </div>
+      <button type="button" class="spin-action-btn" id="spinBtn" onclick="spinLuckyWheel()">Spin Now</button>
+      <div class="spin-result-box" id="spinResultBox"></div>
+    </div>
+  </div>
+
   <!-- Quick View Modal -->
   <div class="modal-overlay" id="qvModal" onclick="if(event.target===this) closeQvModal()">
     <div class="modal-box">
@@ -351,6 +386,7 @@
   <script src="/static/script.js"></script>
   <script>
     let loadedCombos = [];
+    let currentWheelDeg = 0;
 
     function readStoredCart() {
       if (Array.isArray(window.cart)) return window.cart;
@@ -456,7 +492,73 @@
       }
     }
 
-    document.addEventListener("DOMContentLoaded", loadComboBundles);
+    function openSpinModal() {
+      const modal = document.getElementById("spinModal");
+      if (modal) modal.classList.add("show");
+    }
+
+    function closeSpinModal() {
+      const modal = document.getElementById("spinModal");
+      if (modal) modal.classList.remove("show");
+    }
+
+    function applyWonCode() {
+      const input = document.getElementById("promoInput");
+      if (input) input.value = "VIBE10";
+      if (typeof applyPromo === "function") applyPromo();
+      closeSpinModal();
+      const drawer = document.getElementById("cartDrawer");
+      if (drawer && !drawer.classList.contains("open") && typeof toggleCart === "function") {
+        toggleCart();
+      }
+    }
+
+    function spinLuckyWheel() {
+      const disc = document.getElementById("wheelDisc");
+      const btn = document.getElementById("spinBtn");
+      const resBox = document.getElementById("spinResultBox");
+      if (!disc || !btn || !resBox) return;
+
+      const prizes = [
+        "10% Instant Discount",
+        "VIP 10% Store Reward",
+        "10% Off + Free Delivery on Rs. 3,000+",
+        "10% Bonus Deal",
+        "Mega 10% Savings",
+        "Lucky 10% Voucher"
+      ];
+      const pick = prizes[Math.floor(Math.random() * prizes.length)];
+      const extraAngle = 1440 + Math.floor(Math.random() * 360);
+      currentWheelDeg += extraAngle;
+
+      btn.disabled = true;
+      btn.textContent = "Spinning...";
+      disc.style.transform = `rotate(${currentWheelDeg}deg)`;
+
+      setTimeout(() => {
+        try {
+          localStorage.setItem("vibemart_spun", "1");
+        } catch (e) {}
+        btn.textContent = "Reward Unlocked!";
+        resBox.style.display = "block";
+        resBox.innerHTML = `
+          🎉 Mubarak ho! Aap ne jeeta: <strong>${pick}</strong><br />
+          Promo Code: <strong>VIBE10</strong><br />
+          <button type="button" onclick="applyWonCode()" style="margin-top:8px;background:#059669;color:white;border:none;padding:7px 14px;border-radius:7px;font-weight:700;cursor:pointer;">
+            Apply Code to Cart
+          </button>
+        `;
+      }, 4100);
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      loadComboBundles();
+      try {
+        if (!localStorage.getItem("vibemart_spun")) {
+          setTimeout(openSpinModal, 1800);
+        }
+      } catch (e) {}
+    });
   </script>
 </body>
 </html>
