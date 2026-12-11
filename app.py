@@ -12,6 +12,7 @@ ADMIN_PASS = "Ahmad@123"
 COMMISSION_RATE = 0.10  # 10% platform commission
 DB_NAME = "vibemart.db"
 
+
 def init_db():
     conn = sqlite3.connect(DB_NAME)
     c = conn.cursor()
@@ -40,6 +41,18 @@ def init_db():
             stock INTEGER DEFAULT 15,
             description TEXT DEFAULT '',
             img TEXT NOT NULL
+        )
+    ''')
+    c.execute('''
+        CREATE TABLE IF NOT EXISTS combo_bundles (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            title TEXT NOT NULL,
+            items_summary TEXT NOT NULL,
+            combo_price INTEGER NOT NULL,
+            original_price INTEGER NOT NULL,
+            savings_badge TEXT NOT NULL,
+            img TEXT NOT NULL,
+            is_active INTEGER DEFAULT 1
         )
     ''')
     c.execute('''
@@ -129,6 +142,43 @@ def init_db():
             ("0300-0000000", "VibeMart Store", "923000000000")
         )
 
+    starter_bundles = [
+        (
+            "Glam Makeup + Jewellery Combo",
+            "Velvet Matte Lipstick Set + Pearl Layered Necklace",
+            2590,
+            3200,
+            "Save Rs. 610",
+            "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500",
+            1
+        ),
+        (
+            "Everyday Heels + Clutch Combo",
+            "Chunky Platform Loafers + Mini Sling Crossbody Bag",
+            4290,
+            5150,
+            "Save Rs. 860",
+            "https://images.unsplash.com/photo-1543163521-1bf539c55dd2?w=500",
+            1
+        ),
+        (
+            "Smart Tech Desk Bundle",
+            "VibeWatch Ultra + NoiseCancel Buds",
+            6990,
+            8200,
+            "Save Rs. 1,210",
+            "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500",
+            1
+        )
+    ]
+    existing_bundles = {row[0] for row in c.execute("SELECT title FROM combo_bundles").fetchall()}
+    missing_bundles = [b for b in starter_bundles if b[0] not in existing_bundles]
+    if missing_bundles:
+        c.executemany(
+            "INSERT INTO combo_bundles (title, items_summary, combo_price, original_price, savings_badge, img, is_active) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            missing_bundles
+        )
+
     starter_products = [
         ("VibeWatch Ultra", "Tech", 4800, 6500, "26% OFF", 12, "AMOLED display, 7-day battery backup, fitness tracking, aur water-resistant design.", "https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=500"),
         ("NoiseCancel Buds", "Tech", 3400, 4500, "24% OFF", 20, "Active noise cancellation, deep bass drivers, aur fast Type-C charging case.", "https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=500"),
@@ -168,6 +218,10 @@ def init_db():
     conn.commit()
     conn.close()
 
+
+init_db()
+
+
 def get_settings_row():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
@@ -178,6 +232,7 @@ def get_settings_row():
         "jazzcash_title": "VibeMart Store",
         "whatsapp_number": "923000000000"
     }
+
 
 def get_seller_orders_and_earnings(conn, seller_id):
     seller_prods = conn.execute(
@@ -229,6 +284,7 @@ def get_seller_orders_and_earnings(conn, seller_id):
     }
     return earnings, matched_orders
 
+
 def admin_required(f):
     @wraps(f)
     def decorated(*args, **kwargs):
@@ -236,6 +292,7 @@ def admin_required(f):
             return redirect(url_for("admin_login"))
         return f(*args, **kwargs)
     return decorated
+
 
 def user_required(f):
     @wraps(f)
@@ -245,9 +302,11 @@ def user_required(f):
         return f(*args, **kwargs)
     return decorated
 
+
 @app.route("/")
 def home():
     return render_template("index.html", current_user_name=session.get("user_name"))
+
 
 @app.route("/auth", methods=["GET", "POST"])
 def auth_page():
@@ -302,12 +361,14 @@ def auth_page():
 
     return render_template("auth.html", error=error, success=success, mode=mode)
 
+
 @app.route("/logout")
 def user_logout():
     session.pop("user_id", None)
     session.pop("user_name", None)
     session.pop("user_email", None)
     return redirect(url_for("home"))
+
 
 @app.route("/seller")
 @user_required
@@ -333,6 +394,7 @@ def seller_dashboard():
         earnings=earnings
     )
 
+
 @app.route("/seller/save-payout", methods=["POST"])
 @user_required
 def seller_save_payout():
@@ -343,6 +405,7 @@ def seller_save_payout():
     conn.commit()
     conn.close()
     return redirect(url_for("seller_dashboard"))
+
 
 @app.route("/seller/add-product", methods=["POST"])
 @user_required
@@ -368,6 +431,7 @@ def seller_add_product():
     conn.close()
     return redirect(url_for("seller_dashboard"))
 
+
 @app.route("/seller/edit-product/<int:pid>", methods=["POST"])
 @user_required
 def seller_edit_product(pid):
@@ -388,6 +452,7 @@ def seller_edit_product(pid):
     conn.close()
     return redirect(url_for("seller_dashboard"))
 
+
 @app.route("/seller/delete-product/<int:pid>")
 @user_required
 def seller_delete_product(pid):
@@ -398,9 +463,31 @@ def seller_delete_product(pid):
     conn.close()
     return redirect(url_for("seller_dashboard"))
 
+
 @app.route("/api/settings", methods=["GET"])
 def api_settings():
     return jsonify(get_settings_row())
+
+
+@app.route("/api/bundles", methods=["GET"])
+def get_bundles():
+    conn = sqlite3.connect(DB_NAME)
+    conn.row_factory = sqlite3.Row
+    rows = conn.execute("SELECT * FROM combo_bundles WHERE is_active = 1 ORDER BY id DESC").fetchall()
+    conn.close()
+    return jsonify([
+        {
+            "id": r["id"],
+            "title": r["title"],
+            "itemsSummary": r["items_summary"],
+            "price": r["combo_price"],
+            "oldPrice": r["original_price"],
+            "savingsBadge": r["savings_badge"],
+            "img": r["img"]
+        }
+        for r in rows
+    ])
+
 
 @app.route("/api/deal-alert", methods=["POST"])
 def save_deal_alert():
@@ -413,6 +500,7 @@ def save_deal_alert():
     conn.commit()
     conn.close()
     return jsonify({"message": "Deal alert activated!"})
+
 
 @app.route("/api/messages", methods=["GET", "POST"])
 def support_messages_api():
@@ -433,6 +521,7 @@ def support_messages_api():
     rows = conn.execute("SELECT id, sender_name, message, admin_reply, created_at FROM support_messages ORDER BY id DESC LIMIT 15").fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
+
 
 @app.route("/api/products", methods=["GET"])
 def get_products():
@@ -469,6 +558,7 @@ def get_products():
         })
     return jsonify(products)
 
+
 @app.route("/api/reviews/<int:pid>", methods=["GET", "POST"])
 def product_reviews(pid):
     conn = sqlite3.connect(DB_NAME)
@@ -492,9 +582,10 @@ def product_reviews(pid):
     conn.close()
     return jsonify([dict(r) for r in rows])
 
+
 @app.route("/api/order", methods=["POST"])
 def create_order():
-    data = request.json
+    data = request.json or {}
     payment = data.get("payment", "COD")
     note = (data.get("note") or "").strip()
     total_amt = int(data["total"])
@@ -513,10 +604,11 @@ def create_order():
     for item in data.get("cartItems", []):
         pid = item.get("id")
         qty = int(item.get("qty", 1))
-        cur.execute(
-            "UPDATE products SET stock = CASE WHEN stock - ? < 0 THEN 0 ELSE stock - ? END WHERE id = ?",
-            (qty, qty, pid)
-        )
+        if isinstance(pid, int):
+            cur.execute(
+                "UPDATE products SET stock = CASE WHEN stock - ? < 0 THEN 0 ELSE stock - ? END WHERE id = ?",
+                (qty, qty, pid)
+            )
     conn.commit()
     conn.close()
     return jsonify({
@@ -525,6 +617,7 @@ def create_order():
         "commission": comm_amt,
         "sellerPayout": seller_pay
     })
+
 
 @app.route("/api/track", methods=["GET"])
 def track_order():
@@ -539,6 +632,7 @@ def track_order():
         rows = conn.execute("SELECT * FROM orders WHERE phone LIKE ? ORDER BY id DESC", (f"%{q}%",)).fetchall()
     conn.close()
     return jsonify([dict(r) for r in rows])
+
 
 @app.route("/api/order/cancel/<int:oid>", methods=["POST"])
 def cancel_order_customer(oid):
@@ -562,6 +656,7 @@ def cancel_order_customer(oid):
     conn.close()
     return jsonify({"message": "Order cancelled and stock restored!"})
 
+
 @app.route("/admin/login", methods=["GET", "POST"])
 def admin_login():
     error = None
@@ -572,10 +667,12 @@ def admin_login():
         error = "Galat password! Dobara try karein."
     return render_template("login.html", error=error)
 
+
 @app.route("/admin/logout")
 def admin_logout():
     session.pop("is_admin", None)
     return redirect(url_for("admin_login"))
+
 
 @app.route("/admin")
 @admin_required
@@ -583,6 +680,7 @@ def admin():
     conn = sqlite3.connect(DB_NAME)
     conn.row_factory = sqlite3.Row
     products = conn.execute("SELECT * FROM products ORDER BY id DESC").fetchall()
+    bundles = conn.execute("SELECT * FROM combo_bundles ORDER BY id DESC").fetchall()
     orders = conn.execute("SELECT * FROM orders ORDER BY id DESC").fetchall()
     alerts = conn.execute("SELECT * FROM deal_alerts ORDER BY id DESC").fetchall()
     messages = conn.execute("SELECT * FROM support_messages ORDER BY id DESC").fetchall()
@@ -615,6 +713,7 @@ def admin():
     return render_template(
         "admin.html",
         products=products,
+        bundles=bundles,
         orders=orders,
         alerts=alerts,
         messages=messages,
@@ -626,6 +725,40 @@ def admin():
         pending_count=pending_count
     )
 
+
+@app.route("/admin/add-bundle", methods=["POST"])
+@admin_required
+def add_bundle():
+    title = request.form["title"].strip()
+    items_summary = request.form["items_summary"].strip()
+    combo_price = int(request.form["combo_price"])
+    original_price = int(request.form["original_price"])
+    savings_badge = (request.form.get("savings_badge") or "").strip()
+    if not savings_badge:
+        diff = max(0, original_price - combo_price)
+        savings_badge = f"Save Rs. {diff}" if diff > 0 else "Combo Deal"
+    img = (request.form.get("img") or "https://images.unsplash.com/photo-1596462502278-27bfdc403348?w=500").strip()
+
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute(
+        "INSERT INTO combo_bundles (title, items_summary, combo_price, original_price, savings_badge, img, is_active) VALUES (?, ?, ?, ?, ?, ?, 1)",
+        (title, items_summary, combo_price, original_price, savings_badge, img)
+    )
+    conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
+@app.route("/admin/delete-bundle/<int:bid>")
+@admin_required
+def delete_bundle(bid):
+    conn = sqlite3.connect(DB_NAME)
+    conn.execute("DELETE FROM combo_bundles WHERE id = ?", (bid,))
+    conn.commit()
+    conn.close()
+    return redirect(url_for("admin"))
+
+
 @app.route("/admin/message/reply/<int:mid>", methods=["POST"])
 @admin_required
 def reply_support_message(mid):
@@ -636,6 +769,7 @@ def reply_support_message(mid):
     conn.close()
     return redirect(url_for("admin"))
 
+
 @app.route("/admin/message/delete/<int:mid>")
 @admin_required
 def delete_support_message(mid):
@@ -644,6 +778,7 @@ def delete_support_message(mid):
     conn.commit()
     conn.close()
     return redirect(url_for("admin"))
+
 
 @app.route("/admin/clone-product/<int:pid>")
 @admin_required
@@ -660,6 +795,7 @@ def clone_product(pid):
     conn.close()
     return redirect(url_for("admin"))
 
+
 @app.route("/admin/seller/toggle-payout/<int:uid>")
 @admin_required
 def toggle_seller_payout(uid):
@@ -672,6 +808,7 @@ def toggle_seller_payout(uid):
         conn.commit()
     conn.close()
     return redirect(url_for("admin"))
+
 
 @app.route("/admin/export-orders")
 @admin_required
@@ -694,6 +831,7 @@ def export_orders_csv():
         headers={"Content-Disposition": "attachment;filename=vibemart_orders.csv"}
     )
 
+
 @app.route("/admin/save-settings", methods=["POST"])
 @admin_required
 def save_settings():
@@ -709,18 +847,19 @@ def save_settings():
     conn.close()
     return redirect(url_for("admin"))
 
+
 @app.route("/admin/add-product", methods=["POST"])
 @admin_required
 def add_product():
-    name = request.form["name"]
-    category = request.form["category"]
+    name = request.form["name"].strip()
+    category = request.form["category"].strip()
     price = int(request.form["price"])
     old_price = int(request.form["old_price"])
-    stock = int(request.form.get("stock", 10))
-    description = request.form.get("description", "Premium quality product.")
-    img = request.form["img"]
+    stock = int(request.form.get("stock", 15))
+    description = request.form.get("description", "Premium quality product with fast nationwide delivery.").strip()
+    img = request.form["img"].strip()
     off = round(((old_price - price) / old_price) * 100) if old_price > price else 0
-    discount = f"{off}% OFF" if off > 0 else "HOT"
+    discount = f"{off}% OFF" if off > 0 else "NEW"
 
     conn = sqlite3.connect(DB_NAME)
     conn.execute(
@@ -731,19 +870,8 @@ def add_product():
     conn.close()
     return redirect(url_for("admin"))
 
-@app.route("/admin/edit-product/<int:pid>", methods=["POST"])
-@admin_required
-def edit_product(pid):
-    name = request.form["name"]
-    price = int(request.form["price"])
-    stock = int(request.form["stock"])
-    conn = sqlite3.connect(DB_NAME)
-    conn.execute("UPDATE products SET name = ?, price = ?, stock = ? WHERE id = ?", (name, price, stock, pid))
-    conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
 
-@app.route("/admin/delete/<int:pid>")
+@app.route("/admin/delete-product/<int:pid>")
 @admin_required
 def delete_product(pid):
     conn = sqlite3.connect(DB_NAME)
@@ -752,38 +880,17 @@ def delete_product(pid):
     conn.close()
     return redirect(url_for("admin"))
 
-@app.route("/admin/order/toggle/<int:oid>")
-@admin_required
-def toggle_order_status(oid):
-    conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    row = conn.execute("SELECT status FROM orders WHERE id = ?", (oid,)).fetchone()
-    if row:
-        cycle = {"Pending": "Packed", "Packed": "Delivered", "Delivered": "Pending"}
-        new_status = cycle.get(row["status"], "Pending")
-        conn.execute("UPDATE orders SET status = ? WHERE id = ?", (new_status, oid))
-        conn.commit()
-    conn.close()
-    return redirect(url_for("admin"))
 
-@app.route("/admin/order/delete/<int:oid>")
+@app.route("/admin/order/status/<int:oid>", methods=["POST"])
 @admin_required
-def delete_order(oid):
+def update_order_status(oid):
+    status = (request.form.get("status") or "Pending").strip()
     conn = sqlite3.connect(DB_NAME)
-    conn.row_factory = sqlite3.Row
-    row = conn.execute("SELECT items FROM orders WHERE id = ?", (oid,)).fetchone()
-    if row:
-        for part in row["items"].split(","):
-            m = re.match(r"^\s*(.+?)\s*\(x(\d+)\)\s*$", part.strip())
-            if m:
-                pname = m.group(1).strip()
-                qty = int(m.group(2))
-                conn.execute("UPDATE products SET stock = stock + ? WHERE name = ?", (qty, pname))
-    conn.execute("DELETE FROM orders WHERE id = ?", (oid,))
+    conn.execute("UPDATE orders SET status = ? WHERE id = ?", (status, oid))
     conn.commit()
     conn.close()
     return redirect(url_for("admin"))
 
+
 if __name__ == "__main__":
-    init_db()
-    app.run(host="127.0.0.1", port=5050, debug=True, use_reloader=False)
+    app.run(debug=True)
