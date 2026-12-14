@@ -1,0 +1,20 @@
+﻿:root { --accent: #f85606; --border: #e5e7eb; --bg-page: #f5f6f8; --bg-surface: #ffffff; --text-main: #18191b; --bottom-nav-h: 58px; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg-page); color: var(--text-main); font-family: system-ui, sans-serif; overflow-x: hidden; }
+.vm-products-grid, .products-grid, #productsGrid { display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)) !important; gap: 8px !important; width: 100% !important; }
+@media (min-width: 768px) { .vm-products-grid, .products-grid, #productsGrid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 14px !important; } }
+@media (min-width: 1024px) { .vm-products-grid, .products-grid, #productsGrid { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; gap: 16px !important; max-width: 1380px; margin-inline: auto; } }
+.vm-bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; height: var(--bottom-nav-h); background: var(--bg-surface); border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(4, 1fr); z-index: 999; }
+.vm-bottom-nav button, .vm-bottom-nav a { border: 0; background: transparent; color: var(--text-main); font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; text-decoration: none; cursor: pointer; }
+@media (max-width: 1023px) { body { padding-bottom: calc(var(--bottom-nav-h) + 16px); } }
+@media (min-width: 1024px) { .vm-bottom-nav { display: none !important; } }
+.vm-footer-bar { margin-top: 28px; padding: 16px; background: var(--bg-surface); border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.vm-admin-trigger { background: #18191b; color: #fff; border: 0; border-radius: 8px; padding: 8px 14px; font-weight: 600; cursor: pointer; }
+.vm-lock-backdrop { position: fixed; inset: 0; background: rgba(15,23,42,0.8); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 9999; }
+.vm-lock-backdrop.is-open { display: flex; }
+.vm-lock-card { width: 100%; max-width: 380px; background: #fff; border-radius: 12px; padding: 20px; }
+.vm-lock-card input { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 8px; margin: 10px 0; }
+.vm-lock-actions { display: flex; gap: 8px; justify-content: flex-end; }
+.vm-btn-primary { background: var(--accent); color: #fff; border: 0; border-radius: 8px; padding: 9px 16px; font-weight: 600; cursor: pointer; }
+.vm-btn-secondary { background: #e5e7eb; color: #111; border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 600; cursor: pointer; }
+.vm-lock-error { color: #dc2626; font-size: 12px; min-height: 16px; margin-bottom: 6px; }

@@ -1,0 +1,343 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>VibeMart - Admin Panel</title>
+  <style>
+    body { font-family: 'Segoe UI', sans-serif; background: #f3f4f8; margin: 0; padding: 20px; }
+    .top { display: flex; justify-content: space-between; align-items: center; background: #111827; color: white; padding: 15px 25px; border-radius: 10px; flex-wrap: wrap; gap: 10px; }
+    .top a { color: #facc15; text-decoration: none; font-weight: bold; margin-left: 15px; }
+    .lock-banner { background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; padding: 12px 16px; border-radius: 10px; margin-top: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; }
+    .lock-banner.unlocked { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+    .lock-inline { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .lock-inline input { width: 200px; margin: 0; padding: 7px 10px; background: #fff; }
+    .lock-inline button { width: auto; padding: 7px 14px; }
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 18px; }
+    .stat-card { background: white; padding: 16px 18px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); border-left: 4px solid #4f46e5; }
+    .stat-card h4 { margin: 0; color: #64748b; font-size: 12px; }
+    .stat-card p { margin: 6px 0 0; font-size: 22px; font-weight: bold; color: #111827; }
+    .grid { display: grid; grid-template-columns: 1fr 2.2fr; gap: 20px; margin-top: 20px; }
+    .box { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    input, select, textarea { width: 100%; padding: 9px; margin: 6px 0 12px; border: 1px solid #cbd5e1; border-radius: 6px; box-sizing: border-box; font-family: inherit; }
+    button { background: #4f46e5; color: white; border: none; padding: 11px; width: 100%; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    button:hover { opacity: 0.95; }
+    .save-set { background: #0f766e; }
+    .settings-status { font-size: 13px; margin-top: 10px; font-weight: 600; min-height: 18px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+    th, td { padding: 8px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: middle; }
+    .action-link { margin-right: 8px; text-decoration: none; font-weight: bold; color: #4f46e5; }
+    .del { color: #ef4444; text-decoration: none; font-weight: bold; }
+    .inline-form { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .inline-form input { width: auto; margin: 0; padding: 5px 7px; font-size: 12px; }
+    .save-mini { background: #059669; width: auto; padding: 6px 10px; font-size: 12px; }
+    .order-search { margin: 8px 0 4px; padding: 8px 10px; font-size: 13px; }
+    .reply-note { font-size: 11px; color: #0f766e; font-weight: 600; margin-top: 4px; }
+    @media (max-width: 950px) { .grid, .stats { grid-template-columns: 1fr; } }
+  </style>
+  <link rel="stylesheet" href="/vibemart-responsive.css" />
+</head>
+<body>
+  <div class="top">
+    <div>
+      <h2 style="margin:0;">VibeMart Admin Control Panel</h2>
+      <small style="color:#cbd5e1;">Built by Muhammad Ahmad</small>
+    </div>
+    <div>
+      <a href="/login.html">Admin Login</a>
+      <a href="/">&larr; Live Store</a>
+      <a href="#" id="logoutBtn" style="color:#fca5a5;">Lock / Logout</a>
+    </div>
+  </div>
+
+  <div id="lockBanner" class="lock-banner">
+    <span id="lockStatusText"><strong>Status:</strong> Checking admin session...</span>
+    <form id="quickUnlockForm" class="lock-inline">
+      <input type="password" id="quickAdminPass" placeholder="Admin Password" />
+      <button type="submit" style="background:#0f766e;">Unlock</button>
+    </form>
+  </div>
+
+  <div class="stats">
+    <div class="stat-card">
+      <h4>Total Sales Volume</h4>
+      <p id="statSales">Rs. 0</p>
+    </div>
+    <div class="stat-card" style="border-left-color:#16a34a;">
+      <h4>Your 10% Commission</h4>
+      <p id="statCommission">Rs. 0</p>
+    </div>
+    <div class="stat-card" style="border-left-color:#0ea5e9;">
+      <h4>Total Orders</h4>
+      <p id="statOrders">0</p>
+    </div>
+    <div class="stat-card" style="border-left-color:#f59e0b;">
+      <h4>Catalog Products</h4>
+      <p id="statProducts">0</p>
+    </div>
+  </div>
+
+  <div class="grid">
+    <div>
+      <div class="box">
+        <h3>JazzCash &amp; WhatsApp Settings</h3>
+        <form id="settingsForm" action="/admin/save-settings" method="POST">
+          <label for="jazzcashTitle">JazzCash Account Title</label>
+          <input type="text" id="jazzcashTitle" name="jazzcash_title" value="VibeMart Store" required />
+          <label for="jazzcashNumber">JazzCash Number</label>
+          <input type="text" id="jazzcashNumber" name="jazzcash_number" value="0300-0000000" required />
+          <label for="whatsappNumber">WhatsApp Order Number (Country code ke sath, e.g. 923001234567)</label>
+          <input type="text" id="whatsappNumber" name="whatsapp_number" value="923000000000" required />
+          <button type="submit" class="save-set">Save Store Settings</button>
+        </form>
+        <div id="settingsStatus" class="settings-status"></div>
+      </div>
+
+      <div class="box">
+        <h3>Customer Messages (<span id="msgCount">0</span>)</h3>
+        <table>
+          <thead>
+            <tr><th>From</th><th>Message</th></tr>
+          </thead>
+          <tbody id="adminMessagesBody">
+            <tr><td colspan="2">Loading messages...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div>
+      <div class="box">
+        <h3>Recent Orders &amp; Tracking</h3>
+        <input type="text" id="adminOrderSearch" class="order-search" placeholder="Search order by #ID, customer, phone, or status..." oninput="filterAdminOrders()" />
+        <table id="adminOrdersTable">
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Customer</th>
+              <th>Items</th>
+              <th>Total</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersBody">
+            <tr><td colspan="5">Enter an Order ID or phone in Track Order on store to inspect orders.</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="box">
+        <h3>Catalog Products</h3>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Product</th>
+              <th>Category</th>
+              <th>Price</th>
+              <th>Stock</th>
+            </tr>
+          </thead>
+          <tbody id="adminProductsBody">
+            <tr><td colspan="5">Loading products...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function getSavedToken() {
+      return sessionStorage.getItem("vm_admin_token") || "";
+    }
+
+    function setSavedToken(token) {
+      if (token) sessionStorage.setItem("vm_admin_token", token);
+      else sessionStorage.removeItem("vm_admin_token");
+    }
+
+    async function refreshLockBanner() {
+      const banner = document.getElementById("lockBanner");
+      const textEl = document.getElementById("lockStatusText");
+      const token = getSavedToken();
+
+      try {
+        const res = await fetch("/api/admin/session", {
+          headers: token ? { "x-admin-token": token } : {}
+        });
+        const data = await res.json();
+        const unlocked = Boolean(data && data.unlocked);
+
+        banner.classList.toggle("unlocked", unlocked);
+        if (unlocked) {
+          textEl.innerHTML = "<strong>Status:</strong> Unlocked — Admin password verified for this session.";
+        } else {
+          textEl.innerHTML = "<strong>Status:</strong> Locked — Enter Admin Password to save settings or login via <a href='/login.html' style='color:#92400e;margin:0;text-decoration:underline;'>Admin Login</a>.";
+        }
+      } catch {
+        textEl.innerHTML = "<strong>Status:</strong> Could not check lock status.";
+      }
+    }
+
+    async function loadStoreSettings() {
+      const statusEl = document.getElementById("settingsStatus");
+      try {
+        const res = await fetch("/api/settings");
+        const s = await res.json();
+        if (s) {
+          if (s.jazzcash_title) document.getElementById("jazzcashTitle").value = s.jazzcash_title;
+          if (s.jazzcash_number) document.getElementById("jazzcashNumber").value = s.jazzcash_number;
+          if (s.whatsapp_number) document.getElementById("whatsappNumber").value = s.whatsapp_number;
+        }
+      } catch {
+        if (statusEl) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = "Failed to load saved settings.";
+        }
+      }
+    }
+
+    async function loadMessagesAndProducts() {
+      const msgBody = document.getElementById("adminMessagesBody");
+      const msgCount = document.getElementById("msgCount");
+      const prodBody = document.getElementById("adminProductsBody");
+      const statProducts = document.getElementById("statProducts");
+
+      try {
+        const mRes = await fetch("/api/messages");
+        const messages = await mRes.json();
+        if (Array.isArray(messages)) {
+          msgCount.textContent = String(messages.length);
+          if (!messages.length) {
+            msgBody.innerHTML = `<tr><td colspan="2">Abhi koi message nahi aaya.</td></tr>`;
+          } else {
+            msgBody.innerHTML = messages.map(m => `
+              <tr>
+                <td><strong>${m.sender_name || "Guest"}</strong></td>
+                <td>
+                  <div>${m.message || ""}</div>
+                  ${m.admin_reply ? `<div class="reply-note">Reply Note: ${m.admin_reply}</div>` : ""}
+                </td>
+              </tr>
+            `).join("");
+          }
+        }
+      } catch {
+        msgBody.innerHTML = `<tr><td colspan="2">Could not load messages.</td></tr>`;
+      }
+
+      try {
+        const pRes = await fetch("/api/products");
+        const products = await pRes.json();
+        if (Array.isArray(products)) {
+          statProducts.textContent = String(products.length);
+          if (!products.length) {
+            prodBody.innerHTML = `<tr><td colspan="5">No products found.</td></tr>`;
+          } else {
+            prodBody.innerHTML = products.slice(0, 20).map(p => `
+              <tr>
+                <td>#${p.id}</td>
+                <td><strong>${p.name}</strong></td>
+                <td>${p.category}</td>
+                <td>Rs. ${Number(p.price || 0).toLocaleString("en-US")}</td>
+                <td>${Number(p.stock ?? 0)}</td>
+              </tr>
+            `).join("");
+          }
+        }
+      } catch {
+        prodBody.innerHTML = `<tr><td colspan="5">Could not load products.</td></tr>`;
+      }
+    }
+
+    function filterAdminOrders() {
+      const q = (document.getElementById("adminOrderSearch").value || "").trim().toLowerCase();
+      document.querySelectorAll("#adminOrdersTable tbody tr.order-row").forEach(row => {
+        const match = !q || row.textContent.toLowerCase().includes(q);
+        row.style.display = match ? "" : "none";
+      });
+    }
+
+    document.getElementById("quickUnlockForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const password = document.getElementById("quickAdminPass").value;
+      const statusEl = document.getElementById("settingsStatus");
+
+      try {
+        const res = await fetch("/api/admin/login", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = data.error || "Wrong admin password.";
+          return;
+        }
+        if (data.token) setSavedToken(data.token);
+        document.getElementById("quickAdminPass").value = "";
+        statusEl.style.color = "#059669";
+        statusEl.textContent = "Admin panel unlocked!";
+        await refreshLockBanner();
+      } catch {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Network error unlocking admin.";
+      }
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", async (e) => {
+      e.preventDefault();
+      try {
+        await fetch("/api/admin/logout", { method: "POST" });
+      } catch {}
+      setSavedToken("");
+      await refreshLockBanner();
+      const statusEl = document.getElementById("settingsStatus");
+      statusEl.style.color = "#92400e";
+      statusEl.textContent = "Admin panel locked.";
+    });
+
+    document.getElementById("settingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const statusEl = document.getElementById("settingsStatus");
+      const token = getSavedToken();
+      const payload = {
+        jazzcash_title: document.getElementById("jazzcashTitle").value.trim(),
+        jazzcash_number: document.getElementById("jazzcashNumber").value.trim(),
+        whatsapp_number: document.getElementById("whatsappNumber").value.trim(),
+        adminToken: token
+      };
+
+      try {
+        const res = await fetch("/admin/save-settings", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            ...(token ? { "x-admin-token": token } : {})
+          },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          statusEl.style.color = "#dc2626";
+          statusEl.textContent = data.error || "Failed to save settings (unlock admin first).";
+          return;
+        }
+        statusEl.style.color = "#059669";
+        statusEl.textContent = data.message || "Settings saved successfully!";
+      } catch {
+        statusEl.style.color = "#dc2626";
+        statusEl.textContent = "Error saving settings.";
+      }
+    });
+
+    document.addEventListener("DOMContentLoaded", async () => {
+      await refreshLockBanner();
+      await loadStoreSettings();
+      await loadMessagesAndProducts();
+    });
+  </script>
+  <script src="/vibemart-strict-lock.js" defer></script>
+</body>
+</html>
+

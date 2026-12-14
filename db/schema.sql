@@ -1,0 +1,66 @@
+ALTER TABLE products ADD COLUMN IF NOT EXISTS seller_id INT;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS seller_name VARCHAR(120) DEFAULT 'VibeMart Official';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS old_price NUMERIC(10, 2) DEFAULT 0;
+ALTER TABLE products ADD COLUMN IF NOT EXISTS discount VARCHAR(30) DEFAULT '';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS description TEXT DEFAULT '';
+ALTER TABLE products ADD COLUMN IF NOT EXISTS img TEXT DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS users (
+  id SERIAL PRIMARY KEY,
+  name VARCHAR(120) NOT NULL,
+  email VARCHAR(160) UNIQUE NOT NULL,
+  password_hash TEXT NOT NULL,
+  role VARCHAR(30) DEFAULT 'seller',
+  payout_status VARCHAR(30) DEFAULT 'Unpaid',
+  payout_account VARCHAR(160) DEFAULT '',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS orders (
+  id SERIAL PRIMARY KEY,
+  customer_name VARCHAR(120) NOT NULL,
+  phone VARCHAR(40) NOT NULL,
+  address TEXT NOT NULL,
+  note TEXT DEFAULT '',
+  payment_method VARCHAR(40) DEFAULT 'COD',
+  items TEXT NOT NULL,
+  total_amount INT NOT NULL,
+  commission_amount INT DEFAULT 0,
+  seller_payout INT DEFAULT 0,
+  status VARCHAR(40) DEFAULT 'Pending',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS store_settings (
+  id INT PRIMARY KEY CHECK (id = 1),
+  jazzcash_number VARCHAR(50) NOT NULL,
+  jazzcash_title VARCHAR(120) NOT NULL,
+  whatsapp_number VARCHAR(50) NOT NULL
+);
+
+INSERT INTO store_settings (id, jazzcash_number, jazzcash_title, whatsapp_number)
+VALUES (1, '0300-0000000', 'VibeMart Store', '923000000000')
+ON CONFLICT (id) DO NOTHING;
+
+CREATE TABLE IF NOT EXISTS reviews (
+  id SERIAL PRIMARY KEY,
+  product_id INT NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+  reviewer_name VARCHAR(120) NOT NULL,
+  rating INT NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment TEXT NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS deal_alerts (
+  id SERIAL PRIMARY KEY,
+  contact VARCHAR(160) NOT NULL,
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS support_messages (
+  id SERIAL PRIMARY KEY,
+  sender_name VARCHAR(120) NOT NULL,
+  message TEXT NOT NULL,
+  admin_reply TEXT DEFAULT '',
+  created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);

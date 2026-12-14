@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#f5f3ff"/>
+      <stop offset="100%" stop-color="#ede9fe"/>
+    </linearGradient>
+    <linearGradient id="shoe3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#8b5cf6"/>
+      <stop offset="100%" stop-color="#4c1d95"/>
+    </linearGradient>
+    <linearGradient id="sole3" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#311081"/>
+      <stop offset="100%" stop-color="#1e1b4b"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" rx="16" fill="url(#bg3)"/>
+  <ellipse cx="205" cy="204" rx="122" ry="14" fill="#4c1d95" opacity="0.20"/>
+  <path d="M84 166 Q142 108 192 136 Q226 154 294 148 Q318 146 322 168 L322 182 L84 182 Z" fill="url(#shoe3)"/>
+  <path d="M132 138 Q166 122 198 142 Q170 156 132 138 Z" fill="#a78bfa" opacity="0.65"/>
+  <rect x="82" y="180" width="242" height="14" rx="7" fill="url(#sole3)"/>
+  <text x="200" y="238" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#4c1d95">Women Loafers • 3D</text>
+</svg>

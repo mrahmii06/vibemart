@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="260" viewBox="0 0 400 260">
+  <defs>
+    <linearGradient id="bg1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fff1f2"/>
+      <stop offset="100%" stop-color="#ffe4e6"/>
+    </linearGradient>
+    <linearGradient id="tube1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#9d174d"/>
+      <stop offset="45%" stop-color="#ec4899"/>
+      <stop offset="100%" stop-color="#831843"/>
+    </linearGradient>
+    <linearGradient id="bullet1" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fb7185"/>
+      <stop offset="100%" stop-color="#be123c"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="260" rx="16" fill="url(#bg1)"/>
+  <ellipse cx="200" cy="212" rx="72" ry="14" fill="#be185d" opacity="0.18"/>
+  <path d="M180 86 L180 54 Q180 34 205 38 Q220 42 220 64 L220 86 Z" fill="url(#bullet1)"/>
+  <rect x="172" y="84" width="56" height="14" rx="4" fill="#e2e8f0" stroke="#94a3b8"/>
+  <rect x="168" y="98" width="64" height="106" rx="10" fill="url(#tube1)"/>
+  <rect x="180" y="106" width="8" height="90" rx="4" fill="#ffffff" opacity="0.28"/>
+  <text x="200" y="238" text-anchor="middle" font-family="Segoe UI,Arial,sans-serif" font-size="15" font-weight="700" fill="#881337">Matte Lipstick Set • 3D</text>
+</svg>
